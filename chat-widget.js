@@ -20,7 +20,7 @@
   // can read which build is loaded. Bump it whenever the widget changes
   // in a user-visible way, AND whenever STORAGE_KEY / STORAGE_RATE_KEY /
   // STORAGE_COUNT_KEY schema changes — that triggers a flush-and-restart.
-  const WIDGET_VERSION = '2.2.0';
+  const WIDGET_VERSION = '2.2.1';
   const STORAGE_VERSION_KEY = 'taras-ai-widget-version';
 
   // If the on-disk widget version differs from the running version, nuke
@@ -234,23 +234,30 @@ const CSS = `
   }
   .ai-fab:hover { transform: scale(1.06); background: var(--g-glass-strong); box-shadow: inset 0 1px 0 var(--g-highlight), 0 14px 36px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(10, 132, 255, 0.12); }
   .ai-fab:active { transform: scale(0.96); }
+  .ai-fab-icon { display: flex; position: relative; z-index: 1; }
   .ai-fab:focus-visible { outline: none; box-shadow: inset 0 1px 0 var(--g-highlight), 0 0 0 4px rgba(10, 132, 255, 0.45); }
   .ai-fab[aria-expanded="true"] { transform: rotate(90deg); }
 
+  /* Always-visible "Chat" tag over the fab: high-contrast yellow so visitors see it is a chat. */
   .ai-fab-badge {
     position: absolute;
-    top: -2px;
-    right: -2px;
-    background: var(--g-accent);
-    color: #fff;
-    font-size: 10px;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffd60a;
+    color: #1d1d1f;
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.02em;
     line-height: 1;
-    padding: 4px 6px;
+    padding: 4px 8px;
     border-radius: 9999px;
-    box-shadow: 0 0 0 2px rgba(0,0,0,0.6);
+    white-space: nowrap;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.35);
     pointer-events: none;
+    z-index: 1;
   }
+  .ai-fab[aria-expanded="true"] .ai-fab-badge { display: none; }
   .ai-fab-badge[hidden] { display: none; }
 
   /* HI-4: visible "Chat with AI" label next to the fab on first visit,
@@ -704,17 +711,11 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     document.body.appendChild(root);
 
     // FAB
-    const fabIcon = el('svg', {
-      width: 28,
-      height: 28,
-      viewBox: '0 0 24 24',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': '2',
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
+    // Icon via innerHTML: document.createElement('svg') makes an HTML element, which never renders.
+    const fabIcon = el('span', {
+      class: 'ai-fab-icon',
       'aria-hidden': 'true',
-      html: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.5" fill="currentColor"/><circle cx="13" cy="10" r="0.5" fill="currentColor"/><circle cx="17" cy="10" r="0.5" fill="currentColor"/>',
+      html: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.5" fill="currentColor"/><circle cx="13" cy="10" r="0.5" fill="currentColor"/><circle cx="17" cy="10" r="0.5" fill="currentColor"/></svg>',
     });
     fabEl = el(
       'button',
@@ -732,8 +733,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     const fabBadge = el('span', {
       class: 'ai-fab-badge',
       'aria-hidden': 'true',
-      hidden: true,
-    }, 'AI');
+    }, 'Chat');
     fabEl.appendChild(fabBadge);
     root.appendChild(fabEl);
 
