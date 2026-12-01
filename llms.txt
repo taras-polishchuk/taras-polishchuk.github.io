@@ -7,7 +7,7 @@ Contact: poli.taras.shchuk@gmail.com, https://t.me/taras_pie, https://www.linked
 Book a call: https://calendar.app.google/VN55jao7H4GcvMqq5
 
 ## Current role
-- Solution Architect and Team Lead, AI automation, German B2B company (NDA), Aug 2026 to present. Built the AI automation practice from scratch; full stack deployed in about 3 months: CRM and lead automation, customer lifecycle engine, onboarding, agent runtime with persistent memory, internal tools and dashboards, training platforms, chat widget with voice agent. Live systems atlas of 82 systems and 372 URLs. Leads automation specialists, works directly with the CEO.
+- Solution Architect and Team Lead, AI automation, German B2B company (NDA), Aug 2026 to present. Built the AI automation practice from scratch; full stack deployed in about 3 months: CRM and lead automation, customer lifecycle engine, onboarding, agent runtime with persistent memory, internal tools and dashboards, training platforms, chat widget with voice agent. Live systems atlas of 82 systems and 372 URLs. Leads a team of automation specialists, works directly with the CEO.
 
 ## Services
 - AI automation stack for a company (CRM, leads, onboarding, internal tools, agent runtime), self-hosted or cloud.
