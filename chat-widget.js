@@ -20,7 +20,7 @@
   // can read which build is loaded. Bump it whenever the widget changes
   // in a user-visible way, AND whenever STORAGE_KEY / STORAGE_RATE_KEY /
   // STORAGE_COUNT_KEY schema changes — that triggers a flush-and-restart.
-  const WIDGET_VERSION = '2.2.1';
+  const WIDGET_VERSION = '2.2.2';
   const STORAGE_VERSION_KEY = 'taras-ai-widget-version';
 
   // If the on-disk widget version differs from the running version, nuke
@@ -238,22 +238,16 @@ const CSS = `
   .ai-fab:focus-visible { outline: none; box-shadow: inset 0 1px 0 var(--g-highlight), 0 0 0 4px rgba(10, 132, 255, 0.45); }
   .ai-fab[aria-expanded="true"] { transform: rotate(90deg); }
 
-  /* Always-visible "Chat" tag over the fab: high-contrast yellow so visitors see it is a chat. */
+  /* Always-visible high-contrast yellow dot on the fab: marks it as a live chat. No text. */
   .ai-fab-badge {
     position: absolute;
-    top: -11px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 1px;
+    right: 1px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
     background: #ffd60a;
-    color: #1d1d1f;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1;
-    padding: 4px 8px;
-    border-radius: 9999px;
-    white-space: nowrap;
-    box-shadow: 0 0 0 2px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.35);
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.55), 0 3px 8px rgba(0,0,0,0.35);
     pointer-events: none;
     z-index: 1;
   }
@@ -733,7 +727,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     const fabBadge = el('span', {
       class: 'ai-fab-badge',
       'aria-hidden': 'true',
-    }, 'Chat');
+    });
     fabEl.appendChild(fabBadge);
     root.appendChild(fabEl);
 
