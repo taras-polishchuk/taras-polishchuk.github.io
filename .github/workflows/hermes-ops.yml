@@ -12,6 +12,7 @@ jobs:
         env:
           TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
         run: |
+          set +e
           TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
           "$TS" login --authkey="$TS_AUTHKEY" --hostname=macbook-pro --timeout=60s >/tmp/tslogin.out 2>&1; echo "rc=$?"
           grep -viE "https://login|tskey" /tmp/tslogin.out | tail -5; rm -f /tmp/tslogin.out
