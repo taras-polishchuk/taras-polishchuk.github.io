@@ -15,7 +15,7 @@ jobs:
           set +e
           s(){ printf '%s\n' "$SUDO_PW" | sudo -S -p '' -S -p '' "$@"; }
           echo "== plist"; plutil -p /Library/LaunchDaemons/io.tailscaled.plist
-          echo "== launchctl"; s launchctl print system/io.tailscaled 2>&1 | grep -E "state|last exit|pid|runs" | head
+          echo "== launchctl"; s launchctl print system/io.tailscaled 2>&1 | grep -E "state =|last exit|pid =|runs =" | head
           echo "== state files"; s ls -la /usr/local/var/tailscale /usr/local/var/lib/tailscale /Library/Tailscale /var/db/tailscale 2>&1 | head -20
-          echo "== brew svc"; ls -la /usr/local/var/log/tailscaled* 2>&1; s tail -15 /usr/local/var/log/tailscaled.log 2>&1 | cut -c1-200
+          echo "== brew svc"; ls -la /usr/local/var/log/tailscaled* 2>&1; s tail -25 /var/log/tailscaled.log 2>&1 | cut -c1-200
           echo "== app log hint"; log show --last 9h --predicate 'subsystem BEGINSWITH "io.tailscale"' --style compact 2>/dev/null | grep -iE "NeedsLogin|expired|logout|state" | tail -8 | cut -c1-220
