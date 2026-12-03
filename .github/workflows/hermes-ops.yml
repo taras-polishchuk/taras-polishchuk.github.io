@@ -3,21 +3,17 @@ on:
   push:
     branches: [ hermes-ops-tmp ]
 jobs:
-  diag:
+  ts:
     runs-on: [self-hosted, macOS]
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: diag
+      - name: tailscale login
         shell: bash
+        env:
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
         run: |
-          export PATH=/usr/local/bin:/usr/local/sbin:/opt/homebrew/bin:/Applications/Tailscale.app/Contents/MacOS:$PATH
-          echo "== uptime"; uptime; sysctl -n kern.boottime
-          echo "== whoami"; whoami; who
-          echo "== ts bins"; ls -d /Applications/Tailscale.app 2>&1; which tailscale tailscaled 2>&1
-          echo "== ts procs"; pgrep -fl -i tailscale || echo none
-          echo "== ts launchd"; ls /Library/LaunchDaemons ~/Library/LaunchAgents 2>/dev/null | grep -i -E "tailscale|cloudflared|runner"
-          launchctl list | grep -i tailscale || true
-          echo "== ts state"; tailscale status --json 2>&1 | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('BackendState'),d.get('Self',{}).get('Online'))" 2>&1 || tailscale status 2>&1 | head -2
-          echo "== docker"; docker ps --format '{{.Names}} {{.Status}}' 2>&1 | head -40; colima status 2>&1 | tail -3
-          echo "== disk"; df -h / | tail -1
-          echo "== mem"; vm_stat | head -4
+          TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+          "$TS" login --authkey="$TS_AUTHKEY" --hostname=macbook-pro --timeout=60s >/tmp/tslogin.out 2>&1; echo "rc=$?"
+          grep -viE "https://login|tskey" /tmp/tslogin.out | tail -5; rm -f /tmp/tslogin.out
+          sleep 5
+          "$TS" status --json | python3 -c "import json,sys;d=json.load(sys.stdin);s=d.get('Self',{});print(d.get('BackendState'),s.get('HostName'),s.get('DNSName'),s.get('TailscaleIPs'),s.get('Online'))"
