@@ -7,13 +7,17 @@ jobs:
     runs-on: [self-hosted, macOS]
     timeout-minutes: 5
     steps:
-      - name: diag3
+      - name: ts-profile
         shell: bash
-        env:
-          SUDO_PW: ${{ secrets.SUDO_PW }}
         run: |
           set +e
-          s(){ printf '%s\n' "$SUDO_PW" | /usr/bin/sudo -S "$@" 2>&1 | grep -v -i password; }
-          echo "== launchctl"; s launchctl print system/io.tailscaled | grep -E "state =|last exit|pid =|runs =" | head
-          echo "== state files"; s ls -la /usr/local/var/tailscale /usr/local/var/lib/tailscale /Library/Tailscale /var/db/tailscale /var/root/Library/Tailscale | head -30
-          echo "== daemon log"; s tail -25 /var/log/tailscaled.log | cut -c1-200
+          TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+          st(){ "$TS" status --json | python3 -c "import json,sys;d=json.load(sys.stdin);s=d.get('Self',{});print('STATE',d.get('BackendState'),s.get('HostName'),s.get('TailscaleIPs'),s.get('Online'))"; }
+          echo "== version"; "$TS" version | head -1
+          echo "== profiles"; "$TS" switch --list 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@/***@/'
+          st
+          ID=$("$TS" switch --list 2>/dev/null | awk 'NR>1 && /macbook-pro|tailc0264c/ {print $1; exit}')
+          echo "candidate=$ID"
+          if [ -n "$ID" ]; then "$TS" switch "$ID" 2>&1 | head -3; sleep 8; st; fi
+          "$TS" up --timeout=20s 2>&1 | grep -v -i "https://login" | head -3
+          sleep 5; st
