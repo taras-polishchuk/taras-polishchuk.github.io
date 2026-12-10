@@ -1,5 +1,5 @@
 /* ============================================================
-   AI Portfolio Assistant — chat widget
+   AI Portfolio Assistant, chat widget v3 "cosmos" (three.js particle stage)
    Connects to n8n Chat Trigger webhook.
    Hardened v2 (2026-06-21):
      - domain-restricted prompts (no company/role/Shopify quick prompts)
@@ -8,7 +8,7 @@
      - cost protection (input cap 500, rate limit 5/min & 30/hr, max 50 msgs/session)
      - identity protection (system message armor + post-LLM guard)
    Webhook ID (regenerated on n8n restart): 0c620ad2-9b69-4484-a56f-5c1eddc47ead
-   // Tunnel URL rotated 2026-07-02 (was: finishing-smart-celebs-graduates — DEAD/NXDOMAIN)
+   // Tunnel URL rotated 2026-07-02 (was: finishing-smart-celebs-graduates: DEAD/NXDOMAIN)
    ============================================================ */
 (function () {
   'use strict';
@@ -19,13 +19,13 @@
   // WIDGET_VERSION is exposed on window so support code (e.g. bug reports)
   // can read which build is loaded. Bump it whenever the widget changes
   // in a user-visible way, AND whenever STORAGE_KEY / STORAGE_RATE_KEY /
-  // STORAGE_COUNT_KEY schema changes — that triggers a flush-and-restart.
-  const WIDGET_VERSION = '2.2.2';
+  // STORAGE_COUNT_KEY schema changes: that triggers a flush-and-restart.
+  const WIDGET_VERSION = '3.0.0';
   const STORAGE_VERSION_KEY = 'taras-ai-widget-version';
 
   // If the on-disk widget version differs from the running version, nuke
   // history / rate / count state so the user immediately sees the new
-  // welcome message and fresh limits — instead of being stuck on a stale
+  // welcome message and fresh limits: instead of being stuck on a stale
   // "Why Rentberry?" placeholder or out-of-date quick prompts that were
   // stored before the v2 hardening.
   function _migrateStorage() {
@@ -33,7 +33,7 @@
       const onDisk = localStorage.getItem(STORAGE_VERSION_KEY);
       if (onDisk === WIDGET_VERSION) return;
       // Different version → flush user-visible state.
-      // (Keep SESSION_ID — it's safe to carry across widget builds.)
+      // (Keep SESSION_ID: it's safe to carry across widget builds.)
       localStorage.removeItem('taras-ai-chat-history-v1');
       localStorage.removeItem('taras-ai-rate-v2');
       localStorage.removeItem('taras-ai-msgcount-v2');
@@ -43,7 +43,7 @@
       localStorage.removeItem('taras-ai-msgcount');
       localStorage.setItem(STORAGE_VERSION_KEY, WIDGET_VERSION);
     } catch (e) {
-      /* private mode / quota — ignore */
+      /* private mode / quota: ignore */
     }
   }
   _migrateStorage();
@@ -52,7 +52,7 @@
   // n8n Chat Trigger webhook URL
   // ============================================================
   // The Cloudflare Named Tunnel routes chat.taraspolishchuk.com -> n8n:5678.
-  // This URL is STABLE — no more rotating trycloudflare.com subdomains.
+  // This URL is STABLE: no more rotating trycloudflare.com subdomains.
   // Migration completed 2026-07-10 (mission portfolio-chat-production-2026-07-10).
   // See homelab/scripts/healthcheck-chat-tunnel.sh for liveness probe.
   const N8N_WEBHOOK_URL =
@@ -99,7 +99,7 @@
     try {
       localStorage.setItem(STORAGE_RATE_KEY, JSON.stringify(arr.slice(-200)));
     } catch (e) {
-      /* quota or private mode — ignore */
+      /* quota or private mode: ignore */
     }
   }
   function _rateCheck(now) {
@@ -135,502 +135,282 @@
     }
   }
 
-  /* ---------- styles (injected, scoped under #ai-assistant-root) ---------- */
+  /* ---------- styles (injected, scoped under #ai-assistant-root) ----------
+     v3 "cosmos": dark cinematic stage, three.js particle cloud, glass panel.
+     Palette: bg #05070d, text #eef2f8, muted #8a94a8, lines rgba(255,255,255,.09),
+     glass rgba(14,18,30,.55) + blur, accent #7fd8ff, second accent #e8c27a. */
 const CSS = `
   #ai-assistant-root { all: initial; }
-  #ai-assistant-root * { box-sizing: border-box; }
+  #ai-assistant-root, #ai-assistant-root * { box-sizing: border-box; }
   #ai-assistant-root {
-    --g-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --g-accent: #0a84ff;
-    --g-accent-2: #0071e3;
-    --g-text: #f5f5f7;
-    --g-text-2: rgba(245, 245, 247, 0.72);
-    --g-text-3: rgba(245, 245, 247, 0.45);
-    --g-glass: rgba(28, 28, 30, 0.62);
-    --g-glass-strong: rgba(44, 44, 46, 0.72);
-    --g-border: rgba(255, 255, 255, 0.18);
-    --g-highlight: rgba(255, 255, 255, 0.42);
-    --g-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    --g-ease: cubic-bezier(0.28, 0, 0.22, 1);
-    --g-bot-bg: rgba(255, 255, 255, 0.10);
-    --g-bot-border: rgba(255, 255, 255, 0.10);
-    --g-input-bg: rgba(255, 255, 255, 0.10);
-    --g-input-border: rgba(255, 255, 255, 0.16);
-    --g-row-bg: rgba(0, 0, 0, 0.18);
-    --g-divider: rgba(255, 255, 255, 0.10);
-    --g-chip-bg: rgba(255, 255, 255, 0.08);
-    --g-chip-border: rgba(255, 255, 255, 0.16);
-    --g-close-bg: rgba(255, 255, 255, 0.08);
-    --g-link: #6cb5ff;
-    --g-book-bg: #ffffff;
-    --g-book-fg: #1d1d1f;
-  }
-  /* Adaptive material: over light page sections the panel becomes light glass.
-     The page sets <html data-surface="light|dark"> from its scroll position. */
-  :root[data-surface="light"] #ai-assistant-root {
-    --g-text: #1d1d1f;
-    --g-text-2: rgba(29, 29, 31, 0.68);
-    --g-text-3: rgba(29, 29, 31, 0.42);
-    --g-glass: rgba(255, 255, 255, 0.66);
-    --g-glass-strong: rgba(255, 255, 255, 0.82);
-    --g-border: rgba(255, 255, 255, 0.85);
-    --g-highlight: rgba(255, 255, 255, 1);
-    --g-shadow: 0 24px 60px rgba(29, 29, 31, 0.18), 0 0 0 1px rgba(29, 29, 31, 0.06);
-    --g-bot-bg: rgba(29, 29, 31, 0.06);
-    --g-bot-border: rgba(29, 29, 31, 0.06);
-    --g-input-bg: rgba(29, 29, 31, 0.06);
-    --g-input-border: rgba(29, 29, 31, 0.10);
-    --g-row-bg: rgba(255, 255, 255, 0.35);
-    --g-divider: rgba(29, 29, 31, 0.08);
-    --g-chip-bg: rgba(29, 29, 31, 0.05);
-    --g-chip-border: rgba(29, 29, 31, 0.12);
-    --g-close-bg: rgba(29, 29, 31, 0.06);
-    --g-link: #0066cc;
-    --g-book-bg: #1d1d1f;
-    --g-book-fg: #ffffff;
-  }
-  :root[data-surface="light"] .ai-fab { color: #1d1d1f; background: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(29,29,31,0.18), 0 0 0 1px rgba(29,29,31,0.06); }
-  :root[data-surface="light"] .ai-fab-label { color: #1d1d1f; background: rgba(255,255,255,0.78); border-color: rgba(255,255,255,0.9); }
-  :root[data-surface="light"] .ai-header { background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%); }
-  :root[data-surface="light"] .ai-msg-bot, :root[data-surface="light"] .ai-typing { box-shadow: none; }
-  :root[data-surface="light"] .ai-close:hover { background: rgba(29,29,31,0.12); color: #1d1d1f; }
-  :root[data-surface="light"] .ai-quick-btn { box-shadow: none; }
-  :root[data-surface="light"] .ai-quick-btn:hover { background: rgba(29,29,31,0.10); }
-  :root[data-surface="light"] .ai-input { box-shadow: none; }
-  :root[data-surface="light"] .ai-input:focus { background: #fff; }
-  :root[data-surface="light"] .ai-footer a:hover { color: #1d1d1f; }
-  :root[data-surface="light"] .ai-messages::-webkit-scrollbar-thumb { background: rgba(29,29,31,0.18); }
-  @media (max-width: 480px) { :root[data-surface="light"] .ai-panel { background: rgba(250, 250, 252, 0.96); } }
-
-  /* Liquid Glass FAB */
-  .ai-fab {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 9998;
-    width: 58px;
-    height: 58px;
-    border-radius: 9999px;
-    background: var(--g-glass);
-    border: 1px solid var(--g-border);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--g-highlight), 0 10px 30px rgba(0, 0, 0, 0.35);
-    transition: transform 220ms var(--g-ease), box-shadow 220ms var(--g-ease), background 150ms;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-family: var(--g-font);
-  }
-  .ai-fab::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
-    pointer-events: none;
-  }
-  .ai-fab:hover { transform: scale(1.06); background: var(--g-glass-strong); box-shadow: inset 0 1px 0 var(--g-highlight), 0 14px 36px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(10, 132, 255, 0.12); }
-  .ai-fab:active { transform: scale(0.96); }
-  .ai-fab-icon { display: flex; position: relative; z-index: 1; }
-  .ai-fab:focus-visible { outline: none; box-shadow: inset 0 1px 0 var(--g-highlight), 0 0 0 4px rgba(10, 132, 255, 0.45); }
-  .ai-fab[aria-expanded="true"] { transform: rotate(90deg); }
-
-  /* Always-visible high-contrast yellow dot on the fab: marks it as a live chat. No text. */
-  .ai-fab-badge {
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #ffd60a;
-    box-shadow: 0 0 0 2px rgba(0,0,0,0.55), 0 3px 8px rgba(0,0,0,0.35);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .ai-fab[aria-expanded="true"] .ai-fab-badge { display: none; }
-  .ai-fab-badge[hidden] { display: none; }
-
-  /* HI-4: visible "Chat with AI" label next to the fab on first visit,
-     then fades. Recruiters learn the fab is interactive, not a decorative orb. */
-  .ai-fab-label {
-    position: fixed;
-    right: 90px;
-    bottom: 31px;
-    z-index: 9997;
-    background: var(--g-glass);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    color: var(--g-text);
-    font-size: 13px;
-    font-weight: 500;
-    padding: 9px 14px;
-    border-radius: 9999px;
-    border: 1px solid var(--g-border);
-    box-shadow: inset 0 1px 0 var(--g-highlight), 0 8px 24px rgba(0, 0, 0, 0.35);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateX(8px);
-    transition: opacity 0.4s var(--g-ease), transform 0.4s var(--g-ease);
-    white-space: nowrap;
-    font-family: var(--g-font);
-  }
-  .ai-fab-label.visible { opacity: 1; transform: translateX(0); }
-  .ai-fab-label::after { content: none; }
-
-  /* Glass panel */
-  .ai-panel {
-    position: fixed;
-    right: 20px;
-    bottom: 92px;
-    z-index: 9999;
-    width: min(390px, calc(100vw - 32px));
-    height: min(640px, calc(100vh - 120px));
-    background: var(--g-glass);
-    -webkit-backdrop-filter: blur(36px) saturate(190%);
-    backdrop-filter: blur(36px) saturate(190%);
-    border: 1px solid var(--g-border);
-    border-radius: 26px;
-    box-shadow: inset 0 1px 0 var(--g-highlight), inset 0 -1px 0 rgba(255,255,255,0.06), var(--g-shadow);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-    pointer-events: none;
-    transition: opacity 220ms var(--g-ease), transform 260ms var(--g-ease);
-    font-family: var(--g-font);
-    color: var(--g-text);
+    --c-bg: #05070d;
+    --c-text: #eef2f8;
+    --c-muted: #8a94a8;
+    --c-line: rgba(255, 255, 255, 0.09);
+    --c-glass: rgba(14, 18, 30, 0.55);
+    --c-glass-strong: rgba(14, 18, 30, 0.82);
+    --c-blue: #7fd8ff;
+    --c-gold: #e8c27a;
+    --c-err: #ff8a80;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font);
     -webkit-font-smoothing: antialiased;
+    color: var(--c-text);
   }
-  .ai-panel[data-open="true"] {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
+
+  /* ---------- FAB ---------- */
+  #ai-assistant-root .ai-fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 2147483000;
+    width: 60px; height: 60px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 11, 20, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(127, 216, 255, 0.38);
+    color: var(--c-blue); cursor: pointer; padding: 0;
+    box-shadow: 0 0 0 6px rgba(127, 216, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 28px rgba(127, 216, 255, 0.22);
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), opacity 200ms;
+  }
+  #ai-assistant-root .ai-fab::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 1px solid rgba(127, 216, 255, 0.25);
+    animation: ai-orbit 3.2s var(--ease) infinite;
+  }
+  @keyframes ai-orbit { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+  #ai-assistant-root .ai-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 6px rgba(232, 194, 122, 0.08), 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 34px rgba(232, 194, 122, 0.3); border-color: rgba(232, 194, 122, 0.6); color: var(--c-gold); }
+  #ai-assistant-root .ai-fab:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 4px; }
+  #ai-assistant-root .ai-fab-icon { display: flex; line-height: 0; }
+  #ai-assistant-root .ai-fab-icon svg { width: 27px; height: 27px; }
+  #ai-assistant-root .ai-fab-badge {
+    position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%;
+    background: #ffd60a; border: 2px solid #05070d; box-shadow: 0 0 10px rgba(255, 214, 10, 0.6);
+  }
+  #ai-assistant-root[data-open="true"] .ai-fab { opacity: 0; pointer-events: none; transform: scale(0.8); }
+  #ai-assistant-root .ai-fab-label {
+    position: fixed; right: 92px; bottom: 36px; z-index: 2147483000;
+    padding: 7px 12px; border-radius: 999px; font: 500 12px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--c-text); background: rgba(8, 11, 20, 0.8); border: 1px solid var(--c-line);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    opacity: 0; transform: translateX(8px); transition: opacity 300ms var(--ease), transform 300ms var(--ease); pointer-events: none;
+  }
+  #ai-assistant-root .ai-fab-label.visible { opacity: 1; transform: none; }
+
+  /* ---------- Stage (full screen) ---------- */
+  #ai-assistant-root .ai-stage {
+    position: fixed; inset: 0; z-index: 2147483001; background: var(--c-bg); overflow: hidden;
+    opacity: 0; visibility: hidden; transition: opacity 420ms var(--ease), visibility 0s linear 420ms;
+  }
+  #ai-assistant-root .ai-stage[data-open="true"] { opacity: 1; visibility: visible; transition: opacity 420ms var(--ease), visibility 0s; }
+  #ai-assistant-root .ai-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ai-assistant-root .ai-static-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 45% at 50% 34%, rgba(127, 216, 255, 0.22), transparent 70%),
+      radial-gradient(30% 25% at 62% 30%, rgba(232, 194, 122, 0.12), transparent 70%),
+      radial-gradient(120% 90% at 50% 120%, #0b1222, var(--c-bg));
+  }
+  #ai-assistant-root .ai-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.7) 100%); }
+  #ai-assistant-root .ai-grain {
+    position: absolute; inset: -50%; pointer-events: none; opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: ai-grain 0.9s steps(4) infinite;
+  }
+  @keyframes ai-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-2%, -3%); } 100% { transform: translate(0, 0); } }
+
+  /* ---------- Top bar ---------- */
+  #ai-assistant-root .ai-top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+    display: flex; align-items: center; gap: 14px;
+    padding: calc(18px + env(safe-area-inset-top)) 28px 18px;
+  }
+  #ai-assistant-root .ai-who { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
+  #ai-assistant-root .ai-avatar {
+    position: relative; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+    border: 1px solid rgba(127, 216, 255, 0.4); background: #0e1424;
+    display: flex; align-items: center; justify-content: center; font: 500 13px/1 var(--font); color: var(--c-blue);
+  }
+  #ai-assistant-root .ai-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+  #ai-assistant-root .ai-name { font: 500 15px/1.2 var(--font); color: var(--c-text); margin: 0; }
+  #ai-assistant-root .ai-role { font: 500 11px/1.4 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); margin: 2px 0 0; display: flex; align-items: center; gap: 7px; }
+  #ai-assistant-root .ai-role::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #5be49b; box-shadow: 0 0 8px #5be49b; }
+  #ai-assistant-root .ai-role[data-state="thinking"]::before { background: var(--c-gold); box-shadow: 0 0 8px var(--c-gold); }
+  #ai-assistant-root .ai-role[data-state="error"]::before { background: var(--c-err); box-shadow: 0 0 8px var(--c-err); }
+  #ai-assistant-root .ai-book {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px;
+    font: 500 13px/1 var(--font); color: var(--c-gold); text-decoration: none; white-space: nowrap;
+    border: 1px solid rgba(232, 194, 122, 0.45); background: rgba(232, 194, 122, 0.06);
+    transition: background 200ms, border-color 200ms, color 200ms;
+  }
+  #ai-assistant-root .ai-book:hover { background: rgba(232, 194, 122, 0.16); border-color: var(--c-gold); }
+  #ai-assistant-root .ai-iconbtn {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--c-glass); border: 1px solid var(--c-line); color: var(--c-text); cursor: pointer; padding: 0;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: border-color 200ms, color 200ms;
+    text-decoration: none;
+  }
+  #ai-assistant-root .ai-iconbtn:hover { border-color: rgba(127, 216, 255, 0.5); color: var(--c-blue); }
+  #ai-assistant-root .ai-iconbtn svg { width: 17px; height: 17px; }
+  #ai-assistant-root .ai-iconbtn.ai-tg svg { width: 16px; height: 16px; }
+
+  /* ---------- Shape rail ---------- */
+  #ai-assistant-root .ai-rail {
+    position: absolute; left: 28px; top: 50%; transform: translateY(-50%); z-index: 3;
+    display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none;
+  }
+  #ai-assistant-root .ai-rail button {
+    display: flex; align-items: center; gap: 12px; padding: 8px 0; background: none; border: 0; cursor: pointer;
+    font: 500 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted);
+    transition: color 220ms;
+  }
+  #ai-assistant-root .ai-rail button::before { content: ""; width: 16px; height: 1px; background: currentColor; opacity: 0.5; transition: width 300ms var(--ease), opacity 300ms; }
+  #ai-assistant-root .ai-rail button:hover { color: var(--c-text); }
+  #ai-assistant-root .ai-rail button[aria-pressed="true"] { color: var(--c-blue); }
+  #ai-assistant-root .ai-rail button[aria-pressed="true"]::before { width: 34px; opacity: 1; }
+  #ai-assistant-root .ai-rail button:focus-visible { outline: 1px solid var(--c-blue); outline-offset: 4px; }
+
+  /* ---------- Center column ---------- */
+  #ai-assistant-root .ai-center {
+    position: absolute; left: 50%; bottom: calc(46px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3;
+    width: min(720px, calc(100vw - 40px)); display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  }
+  #ai-assistant-root .ai-title { margin: 0; text-align: center; font: 300 clamp(30px, 4.4vw, 54px)/1.05 var(--font); letter-spacing: -0.02em; color: var(--c-text); }
+  #ai-assistant-root .ai-title, #ai-assistant-root .ai-sub { text-shadow: 0 0 18px rgba(5, 7, 13, 0.95), 0 0 4px rgba(5, 7, 13, 0.9); }
+  #ai-assistant-root .ai-title em { font-style: normal; color: var(--c-blue); }
+  #ai-assistant-root .ai-sub { margin: -4px auto 4px; max-width: 560px; text-align: center; font: 400 15px/1.5 var(--font); color: var(--c-muted); }
+  #ai-assistant-root .ai-stage[data-chatting="true"] .ai-title,
+  #ai-assistant-root .ai-stage[data-chatting="true"] .ai-sub { display: none; }
+
+  #ai-assistant-root .ai-panel {
+    position: relative; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+    background: var(--c-glass); border: 1px solid var(--c-line);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .ai-panel, .ai-fab, .ai-fab-label { background: rgba(28, 28, 30, 0.96); }
+    #ai-assistant-root .ai-panel { background: var(--c-glass-strong); }
+  }
+  #ai-assistant-root .ai-panel-label { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 0; font: 500 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); }
+  #ai-assistant-root .ai-panel-label button { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--c-muted); cursor: pointer; }
+  #ai-assistant-root .ai-panel-label button:hover { color: var(--c-blue); }
+
+  #ai-assistant-root .ai-messages {
+    display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 6px;
+    max-height: min(40vh, 380px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.15) transparent;
+  }
+  #ai-assistant-root .ai-messages::-webkit-scrollbar { width: 6px; }
+  #ai-assistant-root .ai-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 6px; }
+  #ai-assistant-root .ai-msg {
+    max-width: 86%; padding: 10px 14px; border-radius: 16px; font: 400 14px/1.5 var(--font); color: var(--c-text);
+    white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; animation: ai-in 380ms var(--ease);
+  }
+  @keyframes ai-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #ai-assistant-root .ai-msg-bot { align-self: flex-start; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); border-bottom-left-radius: 6px; }
+  #ai-assistant-root .ai-msg-user { align-self: flex-end; background: rgba(127, 216, 255, 0.12); border: 1px solid rgba(127, 216, 255, 0.28); border-bottom-right-radius: 6px; }
+  #ai-assistant-root .ai-msg-error { align-self: flex-start; background: rgba(255, 138, 128, 0.08); border: 1px solid rgba(255, 138, 128, 0.3); color: #ffd2cd; }
+  #ai-assistant-root .ai-msg strong { font-weight: 600; color: #fff; }
+  #ai-assistant-root .ai-msg-link { color: var(--c-blue); text-decoration: underline; text-decoration-color: rgba(127, 216, 255, 0.4); text-underline-offset: 2px; word-break: break-all; }
+  #ai-assistant-root .ai-msg-link:hover { color: var(--c-gold); text-decoration-color: var(--c-gold); }
+  #ai-assistant-root .ai-msg-meta { margin-top: 4px; font: 400 10px/1 var(--font); letter-spacing: 0.06em; color: var(--c-muted); opacity: 0.8; }
+  #ai-assistant-root .ai-typing { align-self: flex-start; display: flex; gap: 5px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--c-line); }
+  #ai-assistant-root .ai-typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-blue); animation: ai-dot 1.2s infinite ease-in-out; }
+  #ai-assistant-root .ai-typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  #ai-assistant-root .ai-typing-dot:nth-child(3) { animation-delay: 0.3s; background: var(--c-gold); }
+  @keyframes ai-dot { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+  #ai-assistant-root .ai-quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 18px 4px; }
+  #ai-assistant-root .ai-quick[hidden] { display: none; }
+  #ai-assistant-root .ai-quick-btn {
+    padding: 8px 13px; border-radius: 999px; cursor: pointer; font: 400 13px/1.2 var(--font); color: var(--c-text);
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); transition: border-color 200ms, color 200ms, background 200ms;
+  }
+  #ai-assistant-root .ai-quick-btn:hover { border-color: rgba(127, 216, 255, 0.5); color: var(--c-blue); background: rgba(127, 216, 255, 0.06); }
+
+  #ai-assistant-root .ai-input-row { display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px 12px 18px; border-top: 1px solid var(--c-line); margin-top: 6px; }
+  #ai-assistant-root .ai-input {
+    flex: 1; min-width: 0; resize: none; overflow: hidden; max-height: 120px; padding: 10px 0; margin: 0;
+    background: transparent; border: 0; outline: none; color: var(--c-text); font: 400 16px/1.3 var(--font);
+  }
+  #ai-assistant-root .ai-input::placeholder { color: var(--c-muted); font-size: 14px; }
+  #ai-assistant-root .ai-input::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  #ai-assistant-root .ai-input { scrollbar-width: none; }
+  #ai-assistant-root .ai-input:disabled { opacity: 0.55; }
+  #ai-assistant-root .ai-send {
+    flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #05070d;
+    background: var(--c-blue); border: 0; box-shadow: 0 0 22px rgba(127, 216, 255, 0.35);
+    transition: background 200ms, transform 150ms, box-shadow 200ms, opacity 150ms;
+  }
+  #ai-assistant-root .ai-send:hover:not(:disabled) { background: var(--c-gold); box-shadow: 0 0 22px rgba(232, 194, 122, 0.45); }
+  #ai-assistant-root .ai-send:active:not(:disabled) { transform: scale(0.94); }
+  #ai-assistant-root .ai-send:disabled { opacity: 0.35; box-shadow: none; }
+  #ai-assistant-root .ai-send:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+  #ai-assistant-root .ai-send svg { width: 17px; height: 17px; }
+
+  #ai-assistant-root .ai-cta-row { display: flex; justify-content: center; }
+  #ai-assistant-root .ai-cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none;
+    font: 500 14px/1 var(--font); color: #05070d; background: var(--c-gold); box-shadow: 0 0 26px rgba(232, 194, 122, 0.3);
+    transition: transform 200ms var(--ease), box-shadow 200ms;
+  }
+  #ai-assistant-root .ai-cta:hover { transform: translateY(-1px); box-shadow: 0 0 36px rgba(232, 194, 122, 0.5); }
+  #ai-assistant-root .ai-stage[data-chatting="true"] .ai-cta-row { display: none; }
+
+  #ai-assistant-root .ai-hint {
+    position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3; text-align: center;
+    font: 500 11px/1.4 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); opacity: 0.75; pointer-events: none;
+  }
+  #ai-assistant-root .ai-hint a { color: var(--c-muted); text-decoration: none; pointer-events: auto; }
+  #ai-assistant-root .ai-hint a:hover { color: var(--c-blue); }
+
+  /* ---------- Custom cursor (fine pointers only) ---------- */
+  #ai-assistant-root .ai-cursor {
+    position: fixed; left: 0; top: 0; z-index: 2147483002; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+    border: 1px solid rgba(127, 216, 255, 0.85); pointer-events: none; opacity: 0;
+    transition: width 220ms var(--ease), height 220ms var(--ease), margin 220ms var(--ease), border-color 220ms, background 220ms, opacity 200ms;
+  }
+  #ai-assistant-root .ai-cursor[data-hot="true"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--c-gold); background: rgba(232, 194, 122, 0.07); }
+  @media (pointer: fine) {
+    #ai-assistant-root .ai-stage[data-open="true"] ~ .ai-cursor[data-on="true"] { opacity: 1; }
+    #ai-assistant-root .ai-stage, #ai-assistant-root .ai-stage button, #ai-assistant-root .ai-stage a { cursor: none; }
+    #ai-assistant-root .ai-stage .ai-input { cursor: text; }
   }
 
-  .ai-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 14px 14px 16px;
-    border-bottom: 1px solid var(--g-divider);
-    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 100%);
-  }
-  .ai-header-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 9999px;
-    background: linear-gradient(145deg, #3a8dff 0%, #0a84ff 60%, #0060df 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 12px rgba(10, 132, 255, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 14px;
-    color: #fff;
-    flex-shrink: 0;
-  }
-  .ai-header-avatar { position: relative; overflow: hidden; }
-  .ai-header-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; border-radius: inherit; }
-  .ai-header-initials { position: relative; z-index: 0; }
-  .ai-header-meta { flex: 1; min-width: 0; }
-  .ai-book {
-    flex-shrink: 0;
-    padding: 7px 13px;
-    border-radius: 9999px;
-    background: var(--g-book-bg);
-    color: var(--g-book-fg);
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-    transition: transform 150ms var(--g-ease), background 150ms;
-  }
-  .ai-book:hover { filter: brightness(0.95); }
-  .ai-book:active { transform: scale(0.96); }
-  .ai-book:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.45); }
-  .ai-header-title {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.2;
-    margin: 0;
-    letter-spacing: -0.01em;
-  }
-  .ai-header-status {
-    font-size: 11px;
-    color: var(--g-text-2);
-    margin: 2px 0 0 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .ai-header-status::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: #30d158;
-    box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22);
-  }
-  .ai-header-status[data-state="error"] { color: #ff6b6b; }
-  .ai-header-status[data-state="error"]::before { background: #ff453a; box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.22); }
-  .ai-close {
-    background: var(--g-close-bg);
-    border: 1px solid var(--g-divider);
-    cursor: pointer;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border-radius: 9999px;
-    color: var(--g-text-2);
-    transition: background 150ms, color 150ms;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .ai-close:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-  .ai-close:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.45); }
-
-  .ai-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-  }
-  .ai-messages::-webkit-scrollbar { width: 6px; }
-  .ai-messages::-webkit-scrollbar-track { background: transparent; }
-  .ai-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
-
-  .ai-msg {
-    max-width: 86%;
-    padding: 10px 14px;
-    border-radius: 18px;
-    font-size: 15px;
-    line-height: 1.4;
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    letter-spacing: -0.01em;
-    animation: ai-msg-in 240ms var(--g-ease);
-  }
-  @keyframes ai-msg-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .ai-msg-user {
-    align-self: flex-end;
-    background: linear-gradient(180deg, #2b8fff 0%, #0a84ff 100%);
-    color: #fff;
-    border-bottom-right-radius: 6px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
-  }
-
-  .ai-msg-bot {
-    align-self: flex-start;
-    background: var(--g-bot-bg);
-    border: 1px solid var(--g-bot-border);
-    color: var(--g-text);
-    border-bottom-left-radius: 6px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-  }
-
-  .ai-msg-error {
-    align-self: flex-start;
-    background: rgba(255, 69, 58, 0.14);
-    border: 1px solid rgba(255, 69, 58, 0.3);
-    color: #ff9f98;
-    border-bottom-left-radius: 6px;
-    font-size: 13px;
-  }
-
-  .ai-msg-meta {
-    font-size: 10px;
-    color: var(--g-text-3);
-    margin-top: 4px;
-    text-align: right;
-  }
-  .ai-msg-bot .ai-msg-meta { text-align: left; }
-  .ai-msg .ai-msg-link { color: var(--g-link); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
-  .ai-msg-user .ai-msg-link { color: #fff; }
-
-  .ai-typing {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 16px;
-    background: var(--g-bot-bg);
-    border: 1px solid var(--g-bot-border);
-    border-radius: 18px;
-    border-bottom-left-radius: 6px;
-  }
-  .ai-typing-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: var(--g-text-2);
-    animation: ai-typing 1.4s infinite ease-in-out;
-  }
-  .ai-typing-dot:nth-child(2) { animation-delay: 0.16s; }
-  .ai-typing-dot:nth-child(3) { animation-delay: 0.32s; }
-  @keyframes ai-typing {
-    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-    30% { transform: translateY(-4px); opacity: 1; }
-  }
-
-  .ai-quick {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 0 16px 12px;
-  }
-  .ai-quick-btn {
-    background: var(--g-chip-bg);
-    border: 1px solid var(--g-chip-border);
-    color: var(--g-text);
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 7px 12px;
-    border-radius: 9999px;
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-    transition: background 150ms, border-color 150ms, transform 150ms var(--g-ease);
-    font-family: inherit;
-  }
-  .ai-quick-btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.28);
-  }
-  .ai-quick-btn:active { transform: scale(0.97); }
-  .ai-quick-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.45); }
-  .ai-quick[hidden] { display: none; }
-
-  .ai-input-row {
-    display: flex;
-    gap: 8px;
-    padding: 12px 12px 12px;
-    border-top: 1px solid var(--g-divider);
-    background: var(--g-row-bg);
-  }
-  .ai-input {
-    flex: 1;
-    min-width: 0;
-    background: var(--g-input-bg);
-    border: 1px solid var(--g-input-border);
-    color: var(--g-text);
-    /* font-size 16px is REQUIRED on iOS: WebKit auto-zooms the viewport
-       on focus for any text input with computed font-size < 16px and
-       does NOT reset the scale on blur, leaving the page stuck zoomed in.
-       This MUST stay at 16px for any text input inside the panel. */
-    font-size: 16px;
-    font-family: inherit;
-    padding: 9px 14px;
-    border-radius: 20px;
-    resize: none;
-    /* Single-line visual: scroll only when user types Enter for newline.
-       overflow-y: hidden kills the inner WebKit scrollbar; we manage
-       line count in JS (autosizeInput) instead. max-height caps the
-       textarea at ~5 lines if JS grows it. */
-    overflow-y: hidden;
-    overflow-x: hidden;
-    max-height: 120px;
-    line-height: 1.3;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
-    transition: border-color 150ms, background 150ms;
-    /* Prevent inherited zoom on iOS Safari (iOS 16+). */
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  /* Placeholder can stay smaller: it is NOT focused, so it does not
-     trigger iOS auto-zoom. This frees horizontal space so the hint
-     fits on one line in narrow mobile viewports. */
-  .ai-input::placeholder {
-    color: var(--g-text-3);
-    font-size: 13px;
-  }
-  /* Belt-and-suspenders: kill any webkit scrollbar that could appear
-     on the textarea itself (Safari sometimes shows a thin bar when
-     content overflows before JS autosizes). */
-  .ai-input::-webkit-scrollbar { width: 0; height: 0; display: none; }
-  .ai-input { scrollbar-width: none; }
-  .ai-input:focus {
-    outline: none;
-    border-color: rgba(10, 132, 255, 0.8);
-    background: rgba(255, 255, 255, 0.14);
-  }
-  .ai-input:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .ai-send {
-    background: var(--g-accent);
-    border: none;
-    color: #fff;
-    font-weight: 600;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border-radius: 9999px;
-    cursor: pointer;
-    font-size: 13px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 12px rgba(10, 132, 255, 0.35);
-    transition: transform 150ms var(--g-ease), opacity 150ms, background 150ms;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    align-self: flex-end;
-  }
-  .ai-send:hover:not(:disabled) { background: #2b8fff; }
-  .ai-send:active:not(:disabled) { transform: scale(0.94); }
-  .ai-send:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
-  .ai-send:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.45); }
-  .ai-send svg { width: 16px; height: 16px; }
-
-  .ai-footer {
-    text-align: center;
-    font-size: 10px;
-    color: var(--g-text-3);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--g-row-bg);
-  }
-  .ai-footer a { color: var(--g-text-2); text-decoration: none; }
-  .ai-footer a:hover { color: #fff; }
-
-  @media (max-width: 480px) {
-    .ai-panel {
-      right: 0;
-      bottom: 0;
-      width: 100vw;
-      height: 100dvh;
-      max-height: 100dvh;
-      border-radius: 0;
-      border: none;
-      background: rgba(20, 20, 22, 0.94);
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px) {
+    #ai-assistant-root .ai-top { padding: calc(12px + env(safe-area-inset-top)) 14px 10px; gap: 8px; }
+    #ai-assistant-root .ai-book { display: none; }
+    #ai-assistant-root .ai-rail {
+      top: calc(64px + env(safe-area-inset-top)); left: 0; right: 0; transform: none;
+      flex-direction: row; justify-content: center; gap: 18px;
     }
-    .ai-header { padding-top: calc(14px + env(safe-area-inset-top)); }
-    .ai-fab[data-mobile="true"] { display: none; }
+    #ai-assistant-root .ai-rail button::before { display: none; }
+    #ai-assistant-root .ai-rail button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 6px; }
+    #ai-assistant-root .ai-center { width: calc(100vw - 20px); bottom: calc(34px + env(safe-area-inset-bottom)); gap: 10px; }
+    #ai-assistant-root .ai-sub { font-size: 14px; }
+    #ai-assistant-root .ai-messages { max-height: 38dvh; padding: 12px 14px 4px; }
+    #ai-assistant-root .ai-quick { padding: 4px 14px 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    #ai-assistant-root .ai-quick::-webkit-scrollbar { display: none; }
+    #ai-assistant-root .ai-quick-btn { flex: 0 0 auto; }
+    #ai-assistant-root .ai-input-row { padding: 8px 10px 10px 14px; }
+    #ai-assistant-root .ai-hint { font-size: 10px; }
+    #ai-assistant-root .ai-fab { right: 16px; bottom: 16px; }
+    #ai-assistant-root .ai-fab-label { right: 84px; bottom: 30px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ai-panel, .ai-fab, .ai-msg, .ai-fab-label { transition: none; animation: none; }
+    #ai-assistant-root .ai-stage, #ai-assistant-root .ai-msg, #ai-assistant-root .ai-fab, #ai-assistant-root .ai-fab-label { transition: none; animation: none; }
+    #ai-assistant-root .ai-fab::after, #ai-assistant-root .ai-grain { animation: none; display: none; }
   }
   `;
 
   // Welcome: portfolio-only topics, no company/Shopify mention (hardening v2).
   const BOOKING_URL = 'https://calendar.app.google/VN55jao7H4GcvMqq5';
-  const AVATAR_URL = new URL('assets/Taras-Polishchuk-128.webp', 'https://taras-polishchuk.github.io/').href;
+  const TELEGRAM_URL = 'https://t.me/taras_pie';
+  const LINKEDIN_URL = 'https://www.linkedin.com/in/taras-p-349902213/';
+  const SITE_ORIGIN = 'https://taras-polishchuk.github.io/';
+  const AVATAR_URL = new URL('assets/Taras-Polishchuk-128.webp', SITE_ORIGIN).href;
+  // three.js r171, vendored (no third-party CDN). Lazy-loaded on first open.
+  const SCRIPT_BASE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : SITE_ORIGIN;
+  const THREE_URL = new URL('assets/vendor/three.module.min.js', SCRIPT_BASE).href;
   const WELCOME_MESSAGE = `Hi 👋 I'm Taras's AI assistant. Taras builds AI agents and automation that run in production.
 Tell me what you want to automate, or ask about his projects and experience. To talk to Taras directly, book a call: ${BOOKING_URL}`;
 
@@ -640,6 +420,14 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     'Do you have real client results?',
     'How much does a project cost?',
     'How do I book a call?',
+  ];
+
+  // Particle shapes, switched from the rail, by scroll, or by keys 1-4.
+  const SHAPES = [
+    { id: 'ai', label: 'AI' },
+    { id: 'systems', label: 'Systems' },
+    { id: 'taras', label: 'Taras' },
+    { id: 'data', label: 'Data' },
   ];
 
   /* ---------- helpers ---------- */
@@ -685,60 +473,56 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       const trimmed = messages.slice(-40); // cap at 40
       localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
     } catch (e) {
-      /* quota or private mode — ignore */
+      /* quota or private mode, ignore */
     }
   }
+
+  const REDUCED_MOTION = (() => {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  })();
+  const FINE_POINTER = (() => {
+    try { return window.matchMedia('(pointer: fine)').matches; } catch (e) { return false; }
+  })();
 
   /* ---------- state ---------- */
   let isOpen = false;
   let isBusy = false;
   let history = loadHistory();
-  let messagesEl, inputEl, sendBtn, panelEl, fabEl, quickEl, statusEl;
+  let rootEl, stageEl, messagesEl, inputEl, sendBtn, panelEl, fabEl, quickEl, statusEl, cursorEl, railEl;
+  let cosmos = null;          // particle engine once loaded
+  let cosmosLoading = false;
+  let shapeIndex = 0;
+  let prevOverflow = '';
+
+  const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.6" fill="currentColor"/><circle cx="13" cy="10" r="0.6" fill="currentColor"/><circle cx="17" cy="10" r="0.6" fill="currentColor"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  const ICON_TG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.3l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.6z"/></svg>';
+  const ICON_IN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21H9z"/></svg>';
 
   /* ---------- mount ---------- */
   function mount() {
-    // styles
     const style = el('style', { id: 'ai-assistant-styles' }, CSS);
     document.head.appendChild(style);
 
-    const root = el('div', { id: 'ai-assistant-root' });
-    document.body.appendChild(root);
+    rootEl = el('div', { id: 'ai-assistant-root' });
+    document.body.appendChild(rootEl);
 
-    // FAB
-    // Icon via innerHTML: document.createElement('svg') makes an HTML element, which never renders.
-    const fabIcon = el('span', {
-      class: 'ai-fab-icon',
-      'aria-hidden': 'true',
-      html: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.5" fill="currentColor"/><circle cx="13" cy="10" r="0.5" fill="currentColor"/><circle cx="17" cy="10" r="0.5" fill="currentColor"/></svg>',
-    });
-    fabEl = el(
-      'button',
-      {
-        class: 'ai-fab',
-        type: 'button',
-        'aria-label': 'Open AI Portfolio Assistant',
-        'aria-expanded': 'false',
-        'aria-controls': 'ai-assistant-panel',
-        title: 'Chat with Taras\'s AI Assistant',
-        onclick: toggleOpen,
-      },
-      fabIcon
-    );
-    const fabBadge = el('span', {
-      class: 'ai-fab-badge',
-      'aria-hidden': 'true',
-    });
-    fabEl.appendChild(fabBadge);
-    root.appendChild(fabEl);
+    // FAB. Icons go in via innerHTML: document.createElement('svg') makes an HTML element, which never renders.
+    fabEl = el('button', {
+      class: 'ai-fab',
+      type: 'button',
+      'aria-label': 'Open AI Portfolio Assistant',
+      'aria-expanded': 'false',
+      'aria-controls': 'ai-assistant-panel',
+      title: 'Chat with Taras\'s AI Assistant',
+      onclick: toggleOpen,
+    }, el('span', { class: 'ai-fab-icon', 'aria-hidden': 'true', html: ICON_CHAT }));
+    fabEl.appendChild(el('span', { class: 'ai-fab-badge', 'aria-hidden': 'true' }));
+    rootEl.appendChild(fabEl);
 
-    // HI-4: "Chat with AI" label next to the fab on first visit.
-    const fabLabel = el('div', {
-      class: 'ai-fab-label',
-      'aria-hidden': 'true',
-    }, 'Chat with AI');
-    root.appendChild(fabLabel);
-
-    // Show on first visit (no localStorage flag), fade after 8s or on first interaction.
+    const fabLabel = el('div', { class: 'ai-fab-label', 'aria-hidden': 'true' }, 'Ask my AI');
+    rootEl.appendChild(fabLabel);
     if (!localStorage.getItem('taras-ai-fab-label-seen')) {
       setTimeout(() => {
         fabLabel.classList.add('visible');
@@ -747,111 +531,142 @@ Tell me what you want to automate, or ask about his projects and experience. To 
           localStorage.setItem('taras-ai-fab-label-seen', '1');
         }, 8000);
       }, 1800);
-      // Hide on any interaction with the fab
       fabEl.addEventListener('click', () => {
         fabLabel.classList.remove('visible');
         localStorage.setItem('taras-ai-fab-label-seen', '1');
       }, { once: true });
     }
 
-    // Panel
-    panelEl = el('div', {
-      class: 'ai-panel',
+    // Stage
+    stageEl = el('div', {
+      class: 'ai-stage',
       id: 'ai-assistant-panel',
       role: 'dialog',
+      'aria-modal': 'true',
       'aria-label': 'AI Portfolio Assistant',
       'aria-hidden': 'true',
+      dataset: { open: 'false', chatting: 'false' },
     });
+    stageEl.appendChild(el('div', { class: 'ai-static-bg', 'aria-hidden': 'true' }));
+    stageEl.appendChild(el('canvas', { class: 'ai-canvas', 'aria-hidden': 'true' }));
+    stageEl.appendChild(el('div', { class: 'ai-vignette', 'aria-hidden': 'true' }));
+    stageEl.appendChild(el('div', { class: 'ai-grain', 'aria-hidden': 'true' }));
 
-    // Header
-    statusEl = el('p', { class: 'ai-header-status' }, 'Online · n8n workflow');
-    const header = el('header', { class: 'ai-header' }, [
-      el('div', { class: 'ai-header-avatar' }, [
-        el('img', { class: 'ai-header-photo', src: AVATAR_URL, alt: 'Taras Polishchuk', width: '36', height: '36', loading: 'lazy', decoding: 'async',
-          onerror: function () { this.remove(); } }),
-        el('span', { class: 'ai-header-initials', 'aria-hidden': 'true' }, 'TP'),
+    // Top bar
+    statusEl = el('p', { class: 'ai-role', dataset: { state: 'online' } }, 'AI assistant · online');
+    stageEl.appendChild(el('header', { class: 'ai-top' }, [
+      el('div', { class: 'ai-who' }, [
+        el('div', { class: 'ai-avatar' }, [
+          'TP',
+          el('img', { src: AVATAR_URL, alt: 'Taras Polishchuk', width: '38', height: '38', loading: 'lazy', decoding: 'async',
+            onerror: function () { this.remove(); } }),
+        ]),
+        el('div', null, [el('h2', { class: 'ai-name' }, 'Taras Polishchuk'), statusEl]),
       ]),
-      el('div', { class: 'ai-header-meta' }, [
-        el('h2', { class: 'ai-header-title' }, 'Taras\'s AI Assistant'),
-        statusEl,
-      ]),
-      el('a', { class: 'ai-book', href: BOOKING_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Book a call'),
-      el(
-        'button',
-        {
-          class: 'ai-close',
-          type: 'button',
-          'aria-label': 'Close AI assistant',
-          onclick: closePanel,
-          html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-        }
-      ),
-    ]);
-    panelEl.appendChild(header);
+      el('a', { class: 'ai-book', href: BOOKING_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Book a call →'),
+      el('a', { class: 'ai-iconbtn ai-in', href: LINKEDIN_URL, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'LinkedIn', html: ICON_IN }),
+      el('a', { class: 'ai-iconbtn ai-tg', href: TELEGRAM_URL, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Telegram', html: ICON_TG }),
+      el('button', { class: 'ai-iconbtn ai-close', type: 'button', 'aria-label': 'Close AI assistant', onclick: closePanel, html: ICON_CLOSE }),
+    ]));
 
-    // Messages
-    messagesEl = el('div', {
-      class: 'ai-messages',
-      role: 'log',
-      'aria-live': 'polite',
-      'aria-relevant': 'additions',
-      id: 'ai-messages',
-    });
+    // Shape rail
+    railEl = el('div', { class: 'ai-rail', role: 'group', 'aria-label': 'Particle shape' },
+      SHAPES.map((s, i) => el('button', {
+        type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false', dataset: { shape: s.id },
+        onclick: () => setShape(i),
+      }, s.label))
+    );
+    stageEl.appendChild(railEl);
+
+    // Center column: title, panel, CTA
+    const center = el('div', { class: 'ai-center' });
+    center.appendChild(el('p', { class: 'ai-title', role: 'heading', 'aria-level': '2', html: 'Ask my <em>AI</em>' }));
+    center.appendChild(el('p', { class: 'ai-sub' }, 'AI agents and automation that run in production. Ask about projects, stack, results or price.'));
+
+    panelEl = el('section', { class: 'ai-panel', 'aria-label': 'Chat' });
+    panelEl.appendChild(el('div', { class: 'ai-panel-label' }, [
+      el('span', null, 'Ask me'),
+      el('button', { type: 'button', onclick: resetChat, title: 'Clear this conversation' }, 'New chat'),
+    ]));
+    messagesEl = el('div', { class: 'ai-messages', role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', id: 'ai-messages' });
     panelEl.appendChild(messagesEl);
-
-    // Quick prompts
     quickEl = el('div', { class: 'ai-quick', role: 'group', 'aria-label': 'Suggested questions' },
-      QUICK_PROMPTS.map((q) =>
-        el(
-          'button',
-          {
-            class: 'ai-quick-btn',
-            type: 'button',
-            onclick: () => sendMessage(q),
-          },
-          q
-        )
-      )
+      QUICK_PROMPTS.map((q) => el('button', { class: 'ai-quick-btn', type: 'button', onclick: () => sendMessage(q) }, q))
     );
     panelEl.appendChild(quickEl);
-
-    // Input
     inputEl = el('textarea', {
-      class: 'ai-input',
-      id: 'ai-input',
-      rows: 1,
+      class: 'ai-input', id: 'ai-input', rows: 1,
       placeholder: 'Describe your project or ask a question…',
-      'aria-label': 'Message',
-      onkeydown: handleInputKey,
-      oninput: autosizeInput,
+      'aria-label': 'Message', onkeydown: handleInputKey, oninput: autosizeInput,
     });
-    sendBtn = el(
-      'button',
-      {
-        class: 'ai-send',
-        type: 'button',
-        'aria-label': 'Send message',
-        onclick: () => sendMessage(inputEl.value),
-        html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
-      }
-    );
-    panelEl.appendChild(
-      el('div', { class: 'ai-input-row' }, [inputEl, sendBtn])
-    );
+    sendBtn = el('button', { class: 'ai-send', type: 'button', 'aria-label': 'Send message', onclick: () => sendMessage(inputEl.value), html: ICON_SEND });
+    panelEl.appendChild(el('div', { class: 'ai-input-row' }, [inputEl, sendBtn]));
+    center.appendChild(panelEl);
+    center.appendChild(el('div', { class: 'ai-cta-row' },
+      el('a', { class: 'ai-cta', href: BOOKING_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Book a call →')));
+    stageEl.appendChild(center);
 
-    panelEl.appendChild(
-      el('div', { class: 'ai-footer' }, [
-        'Powered by ',
-        el('a', { href: '#', onclick: (e) => { e.preventDefault(); openPanel(); } }, 'n8n workflow'),
-        ' · ',
-        el('a', { href: 'https://github.com/taras-polishchuk', target: '_blank', rel: 'noopener noreferrer' }, 'taras-polishchuk'),
-      ])
-    );
+    stageEl.appendChild(el('div', { class: 'ai-hint' }, [
+      FINE_POINTER ? 'Mouse: attract · Scroll: shape · Click: pulse' : 'Tap: pulse · Swipe the rail: shape',
+      ' · ',
+      el('a', { href: 'https://github.com/taras-polishchuk', target: '_blank', rel: 'noopener noreferrer' }, 'n8n + three.js'),
+    ]));
 
-    root.appendChild(panelEl);
+    rootEl.appendChild(stageEl);
 
-    // Initial render
+    cursorEl = el('div', { class: 'ai-cursor', 'aria-hidden': 'true', dataset: { on: 'false', hot: 'false' } });
+    rootEl.appendChild(cursorEl);
+
+    bindStageEvents();
     renderAll();
+  }
+
+  function bindStageEvents() {
+    // Esc closes, keys 1-4 switch shape (not while typing).
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); closePanel(); return; }
+      if (e.target === inputEl) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= SHAPES.length) setShape(n - 1);
+    });
+
+    // Custom cursor
+    if (FINE_POINTER) {
+      stageEl.addEventListener('pointermove', (e) => {
+        cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        cursorEl.dataset.on = 'true';
+        const hot = e.target.closest && e.target.closest('button, a, .ai-quick-btn');
+        cursorEl.dataset.hot = hot ? 'true' : 'false';
+      });
+      stageEl.addEventListener('pointerleave', () => { cursorEl.dataset.on = 'false'; });
+    }
+
+    // Pointer drives particle attraction; a click on empty space sends a pulse.
+    stageEl.addEventListener('pointermove', (e) => { if (cosmos) cosmos.pointer(e.clientX, e.clientY, true); });
+    stageEl.addEventListener('pointerleave', () => { if (cosmos) cosmos.pointer(0, 0, false); });
+    stageEl.addEventListener('pointerdown', (e) => {
+      if (!cosmos) return;
+      if (e.target.closest && e.target.closest('.ai-panel, .ai-top, .ai-rail, .ai-cta-row, a, button')) return;
+      cosmos.pulse(e.clientX, e.clientY);
+    });
+
+    // Scroll over the stage (not over the message list) changes the shape.
+    let wheelLock = 0;
+    stageEl.addEventListener('wheel', (e) => {
+      if (e.target.closest && e.target.closest('.ai-messages')) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now < wheelLock || Math.abs(e.deltaY) < 8) return;
+      wheelLock = now + 900;
+      setShape((shapeIndex + (e.deltaY > 0 ? 1 : -1) + SHAPES.length) % SHAPES.length);
+    }, { passive: false });
+  }
+
+  function setShape(i) {
+    shapeIndex = i;
+    railEl.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+    if (cosmos) cosmos.shape(SHAPES[i].id);
   }
 
   function renderAll() {
@@ -867,7 +682,18 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     } else {
       history.forEach((m) => addMessage(m.role, m.text, { ts: m.ts, skipSave: true }));
     }
+    const chatting = history.some((m) => m.role === 'user');
+    stageEl.dataset.chatting = chatting ? 'true' : 'false';
+    quickEl.hidden = chatting;
     scrollToBottom();
+  }
+
+  function resetChat() {
+    if (isBusy) return;
+    history = [];
+    saveHistory(history);
+    renderAll();
+    inputEl.focus();
   }
 
   // Render message text with clickable links (https URLs and emails) and
@@ -918,27 +744,303 @@ Tell me what you want to automate, or ask about his projects and experience. To 
   function setStatus(state, text) {
     statusEl.dataset.state = state;
     statusEl.textContent = text;
+    if (cosmos) cosmos.mood(state);
+  }
+
+  /* ---------- particle cosmos (three.js, lazy) ---------- */
+  function webglOk() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch (e) { return false; }
+  }
+
+  function startCosmos() {
+    if (cosmos) { cosmos.run(true); return; }
+    if (cosmosLoading || REDUCED_MOTION || !webglOk()) return; // static gradient stays
+    cosmosLoading = true;
+    import(THREE_URL).then((THREE) => {
+      cosmos = createCosmos(THREE, stageEl.querySelector('.ai-canvas'));
+      cosmos.shape(SHAPES[shapeIndex].id, true);
+      cosmos.run(isOpen);
+    }).catch(() => { /* static gradient stays */ }).finally(() => { cosmosLoading = false; });
+  }
+
+  function createCosmos(THREE, canvas) {
+    const mobile = Math.min(window.innerWidth, window.innerHeight) < 720 || !FINE_POINTER;
+    const COUNT = mobile ? 9000 : 32000;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(0, 0, 7);
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // ---- shape generators: each fills Float32Array(COUNT*3) ----
+    const rnd = Math.random;
+    function gauss() { return (rnd() + rnd() + rnd() - 1.5) / 1.5; }
+    const gen = {
+      ai(a) { // neural sphere: fibonacci shell + dense core + synapse arcs
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < COUNT; i++) {
+          let x, y, z;
+          const k = rnd();
+          if (k < 0.62) {
+            const t = i / COUNT, yy = 1 - 2 * t, r = Math.sqrt(1 - yy * yy), th = golden * i;
+            const R = 2.05 + gauss() * 0.08;
+            x = Math.cos(th) * r * R; y = yy * R; z = Math.sin(th) * r * R;
+          } else if (k < 0.85) {
+            const R = Math.pow(rnd(), 0.6) * 0.9;
+            const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+            x = s * Math.cos(th) * R; y = u * R; z = s * Math.sin(th) * R;
+          } else {
+            const th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * 2 - 1), R = 0.9 + rnd() * 1.15;
+            x = Math.sin(ph) * Math.cos(th) * R; y = Math.cos(ph) * R; z = Math.sin(ph) * Math.sin(th) * R;
+          }
+          a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z;
+        }
+      },
+      systems(a) { // torus knot (2,3) with a thin tube
+        for (let i = 0; i < COUNT; i++) {
+          const t = rnd() * Math.PI * 2, p = 2, q = 3;
+          const r = 1.25 + 0.55 * Math.cos(q * t);
+          const cx = r * Math.cos(p * t), cy = r * Math.sin(p * t), cz = 0.55 * Math.sin(q * t);
+          const rr = 0.16 * Math.sqrt(rnd()), ang = rnd() * Math.PI * 2;
+          a[i * 3] = cx + Math.cos(ang) * rr; a[i * 3 + 1] = cy + Math.sin(ang) * rr; a[i * 3 + 2] = cz + gauss() * 0.12;
+        }
+      },
+      taras(a) { // bust silhouette: head, neck, shoulders and chest
+        for (let i = 0; i < COUNT; i++) {
+          const k = rnd();
+          let x, y, z;
+          if (k < 0.34) { // head: ellipsoid shell
+            const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 1 + gauss() * 0.02;
+            x = s * Math.cos(th) * 0.58 * R; y = 1.15 + u * 0.74 * R; z = s * Math.sin(th) * 0.62 * R;
+          } else if (k < 0.40) { // neck
+            const th = rnd() * Math.PI * 2, h = rnd();
+            x = Math.cos(th) * 0.27; z = Math.sin(th) * 0.27; y = 0.25 + h * 0.3;
+          } else { // shoulders + chest: upper half of a wide ellipsoid, cut at the bottom
+            const u = rnd(), th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+            x = s * Math.cos(th) * 1.75; y = 0.22 - (1 - u) * 1.9 * 0.9 + u * 0.12; z = s * Math.sin(th) * 0.7;
+            y = Math.min(y, 0.3);
+          }
+          a[i * 3] = x; a[i * 3 + 1] = y - 0.15; a[i * 3 + 2] = z;
+        }
+      },
+      data(a) { // flowing wave field + double helix spine
+        for (let i = 0; i < COUNT; i++) {
+          if (rnd() < 0.72) {
+            const x = (rnd() * 2 - 1) * 3.2, z = (rnd() * 2 - 1) * 1.8;
+            const y = 0.45 * Math.sin(x * 1.4) * Math.cos(z * 1.7) - 0.4;
+            a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z;
+          } else {
+            const t = (rnd() * 2 - 1) * Math.PI * 2.2, strand = rnd() < 0.5 ? 0 : Math.PI;
+            a[i * 3] = Math.cos(t * 1.3 + strand) * 0.55 + gauss() * 0.03;
+            a[i * 3 + 1] = t * 0.32 + 0.4;
+            a[i * 3 + 2] = Math.sin(t * 1.3 + strand) * 0.55 + gauss() * 0.03;
+          }
+        }
+      },
+    };
+    const cache = {};
+    function shapeArr(id) {
+      if (!cache[id]) { cache[id] = new Float32Array(COUNT * 3); gen[id](cache[id]); }
+      return cache[id];
+    }
+
+    const geo = new THREE.BufferGeometry();
+    const from = new Float32Array(COUNT * 3);
+    const to = new Float32Array(COUNT * 3);
+    const seed = new Float32Array(COUNT);
+    for (let i = 0; i < COUNT; i++) seed[i] = rnd();
+    geo.setAttribute('position', new THREE.BufferAttribute(from, 3));
+    geo.setAttribute('aTo', new THREE.BufferAttribute(to, 3));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+
+    const uniforms = {
+      uTime: { value: 0 }, uMix: { value: 1 }, uPR: { value: renderer.getPixelRatio() },
+      uSize: { value: mobile ? 34 : 26 },
+      uMouse: { value: new THREE.Vector3(99, 99, 0) }, uMouseOn: { value: 0 },
+      uPulseO: { value: new THREE.Vector3() }, uPulseT: { value: -10 },
+      uGold: { value: 0 },
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `
+        uniform float uTime, uMix, uPR, uSize, uMouseOn, uPulseT, uGold;
+        uniform vec3 uMouse, uPulseO;
+        attribute vec3 aTo; attribute float aSeed;
+        varying vec3 vCol; varying float vA;
+        void main() {
+          float m = smoothstep(0.0, 1.0, uMix);
+          float stagger = clamp(m * 1.6 - aSeed * 0.6, 0.0, 1.0);
+          vec3 p = mix(position, aTo, stagger);
+          // breathing + drift
+          p *= 1.0 + 0.035 * sin(uTime * 0.55 + aSeed * 6.2831);
+          p += 0.035 * vec3(sin(uTime * 0.7 + aSeed * 40.0), cos(uTime * 0.6 + aSeed * 23.0), sin(uTime * 0.5 + aSeed * 31.0));
+          // mouse attraction (local space)
+          vec3 d = uMouse - p; float dist = length(d.xy);
+          p.xy += d.xy * 0.42 * exp(-dist * dist * 0.9) * uMouseOn;
+          // click pulse: expanding shell
+          float t = uTime - uPulseT;
+          vec3 q = p - uPulseO; float r = length(q);
+          float ring = exp(-pow((r - t * 3.2) * 2.2, 2.0)) * exp(-t * 1.1);
+          p += normalize(q + 1e-4) * ring * 0.55;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uSize * uPR * (0.35 + aSeed * 0.85) / -mv.z;
+          vec3 blue = vec3(0.498, 0.847, 1.0);
+          vec3 gold = vec3(0.91, 0.76, 0.478);
+          float g = step(0.955 - uGold * 0.25, aSeed);
+          vCol = mix(blue, gold, g) + ring * 0.6;
+          vA = (0.35 + 0.65 * fract(aSeed * 13.7)) * (0.75 + ring);
+        }`,
+      fragmentShader: `
+        varying vec3 vCol; varying float vA;
+        void main() {
+          vec2 c = gl_PointCoord - 0.5; float d = dot(c, c);
+          if (d > 0.25) discard;
+          float a = smoothstep(0.25, 0.0, d) * vA;
+          gl_FragColor = vec4(vCol * a, a);
+        }`,
+    });
+    const points = new THREE.Points(geo, mat);
+    group.add(points);
+
+    let running = false, raf = 0, last = performance.now(), morphStart = 0, morphDur = 1.8;
+    const target = { rx: 0, ry: 0 }, cur = { rx: 0, ry: 0 };
+    const mouseNDC = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hit = new THREE.Vector3();
+    let mouseOnTarget = 0;
+
+    function layout() {
+      const w = stageEl.clientWidth || window.innerWidth, h = stageEl.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      fit();
+    }
+    // Fit the cloud into the free band between the top bar and the chat column.
+    // The band may overlap the column top a little; the text has a shadow.
+    const fitTarget = { y: 1, s: 0.9 };
+    function fit() {
+      const w = stageEl.clientWidth || window.innerWidth, h = stageEl.clientHeight || window.innerHeight;
+      const centerEl = stageEl.querySelector('.ai-center');
+      const topEl = stageEl.querySelector(w < 720 ? '.ai-rail' : '.ai-top');
+      const bandTop = topEl ? topEl.getBoundingClientRect().bottom + 6 : 70;
+      const cr = centerEl ? centerEl.getBoundingClientRect() : { top: h * 0.55, height: 0 };
+      const bandBottom = Math.max(bandTop + 160, cr.top + Math.min(90, cr.height * 0.25));
+      const worldH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      const pxToWorld = worldH / h;
+      const bandH = (bandBottom - bandTop) * pxToWorld, bandW = w * pxToWorld;
+      fitTarget.s = Math.min(bandH / 4.3, bandW / 4.6, 1.15);
+      fitTarget.y = (h / 2 - (bandTop + bandBottom) / 2) * pxToWorld;
+    }
+    layout();
+    group.position.y = fitTarget.y; group.scale.setScalar(fitTarget.s);
+    window.addEventListener('resize', layout);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(stageEl.querySelector('.ai-center'));
+
+    function toLocal(cx, cy) {
+      const r = canvas.getBoundingClientRect();
+      mouseNDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(mouseNDC, camera);
+      if (!ray.ray.intersectPlane(plane, hit)) return null;
+      return group.worldToLocal(hit.clone());
+    }
+
+    function frame(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      uniforms.uTime.value += dt;
+      const mt = (uniforms.uTime.value - morphStart) / morphDur;
+      uniforms.uMix.value = Math.min(1, Math.max(0, mt));
+      uniforms.uMouseOn.value += (mouseOnTarget - uniforms.uMouseOn.value) * 0.08;
+      cur.rx += (target.rx - cur.rx) * 0.04; cur.ry += (target.ry - cur.ry) * 0.04;
+      group.rotation.y = uniforms.uTime.value * 0.06 + cur.ry;
+      group.rotation.x = cur.rx;
+      group.position.y += (fitTarget.y - group.position.y) * 0.06;
+      group.scale.setScalar(group.scale.x + (fitTarget.s - group.scale.x) * 0.06);
+      renderer.render(scene, camera);
+    }
+
+    return {
+      run(on) {
+        if (on && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+        if (!on && running) { running = false; cancelAnimationFrame(raf); }
+      },
+      shape(id, instant) {
+        // freeze the current blend into "from", then morph to the new target
+        const m = instant ? 1 : uniforms.uMix.value;
+        for (let i = 0; i < COUNT * 3; i++) {
+          const s = Math.min(1, Math.max(0, (m * 1.6 - seed[(i / 3) | 0] * 0.6)));
+          const e = s * s * (3 - 2 * s);
+          from[i] = from[i] + (to[i] - from[i]) * e;
+        }
+        const next = shapeArr(id);
+        if (instant) from.set(next);
+        to.set(next);
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.aTo.needsUpdate = true;
+        morphStart = uniforms.uTime.value;
+        uniforms.uMix.value = instant ? 1 : 0;
+        if (instant) morphStart = -10;
+        uniforms.uGold.value = id === 'taras' ? 1 : 0;
+      },
+      pointer(cx, cy, on) {
+        mouseOnTarget = on ? 1 : 0;
+        if (!on) return;
+        const p = toLocal(cx, cy);
+        if (p) uniforms.uMouse.value.copy(p);
+        const w = window.innerWidth, h = window.innerHeight;
+        target.ry = ((cx / w) - 0.5) * 0.5;
+        target.rx = ((cy / h) - 0.5) * 0.25;
+      },
+      pulse(cx, cy) {
+        const p = toLocal(cx, cy);
+        uniforms.uPulseO.value.copy(p || new THREE.Vector3());
+        uniforms.uPulseT.value = uniforms.uTime.value;
+      },
+      mood(state) {
+        // thinking = slow golden pulse from the center
+        if (state === 'thinking') { uniforms.uPulseO.value.set(0, 0, 0); uniforms.uPulseT.value = uniforms.uTime.value; }
+      },
+    };
   }
 
   /* ---------- panel toggle ---------- */
   function openPanel() {
     if (isOpen) return;
     isOpen = true;
-    panelEl.dataset.open = 'true';
-    panelEl.setAttribute('aria-hidden', 'false');
+    rootEl.dataset.open = 'true';
+    stageEl.dataset.open = 'true';
+    stageEl.setAttribute('aria-hidden', 'false');
     fabEl.setAttribute('aria-expanded', 'true');
-    setTimeout(() => inputEl.focus(), 50);
+    prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    startCosmos();
+    setTimeout(() => { if (FINE_POINTER) inputEl.focus(); }, 60);
+    scrollToBottom();
+    try { if (window.analytics && window.analytics.track) window.analytics.track('ai_chat_open', { v: WIDGET_VERSION }); } catch (e) {}
     // Note: the welcome message is injected (and saved to history) by
-    // renderAll() during mount — never here. Injecting here would cause
+    // renderAll() during mount, never here. Injecting here would cause
     // a duplicate welcome on first open (RCA-2026-06-21 / decision.md #6).
   }
 
   function closePanel() {
     if (!isOpen) return;
     isOpen = false;
-    panelEl.dataset.open = 'false';
-    panelEl.setAttribute('aria-hidden', 'true');
+    rootEl.dataset.open = 'false';
+    stageEl.dataset.open = 'false';
+    stageEl.setAttribute('aria-hidden', 'true');
     fabEl.setAttribute('aria-expanded', 'false');
+    cursorEl.dataset.on = 'false';
+    document.documentElement.style.overflow = prevOverflow;
+    if (cosmos) cosmos.run(false);
+    fabEl.focus({ preventScroll: true });
   }
 
   function toggleOpen() {
@@ -953,16 +1055,11 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     }
   }
 
-  /* Autosize the textarea: keep it at one line until the user pastes
-     multi-line text or types a hard newline (Shift+Enter). Reset to
-     one line on send. The CSS already sets overflow:hidden so there
-     is no inner scrollbar at any height — this JS just keeps height
-     in sync with content. Single-line height = line-height + padding
-     (≈37px at 16px / 1.3 line-height / 8+8 padding). */
+  /* Autosize the textarea: one line until the user pastes multi-line text
+     or types a hard newline (Shift+Enter). Reset to one line on send. */
   function autosizeInput() {
     if (!inputEl) return;
     inputEl.style.height = 'auto';
-    // Use scrollHeight which respects padding but ignores the hidden overflow.
     const next = Math.min(inputEl.scrollHeight, 120);
     inputEl.style.height = next + 'px';
   }
@@ -1011,13 +1108,14 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     // --- Pass guards: proceed ---
     isBusy = true;
     inputEl.value = '';
-    inputEl.style.height = 'auto'; // collapse back to single-line
+    inputEl.style.height = 'auto';
     inputEl.disabled = true;
     sendBtn.disabled = true;
 
     addMessage('user', text);
     history.push({ role: 'user', text, ts: Date.now() });
     saveHistory(history);
+    stageEl.dataset.chatting = 'true';
 
     // Record rate + message count (after pass)
     _rateRecord(now, rate.log);
@@ -1026,7 +1124,6 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     // hide quick prompts after first user message
     if (!quickEl.hidden) quickEl.hidden = true;
 
-    // typing indicator
     const typing = el(
       'div',
       { class: 'ai-typing', 'aria-label': 'Assistant is typing' },
@@ -1064,7 +1161,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       addMessage('bot', reply);
       history.push({ role: 'bot', text: reply, ts: Date.now() });
       saveHistory(history);
-      setStatus('online', 'Online · n8n workflow');
+      setStatus('online', 'AI assistant · online');
     } catch (err) {
       clearTimeout(timeoutId);
       typing.remove();
@@ -1073,9 +1170,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       if (isAbort) {
         errText = 'Request timed out. The assistant took too long to respond. Please try again.';
       } else if (err && err.name === 'TypeError' && /fetch/i.test(err.message || '')) {
-        // Most likely cause: Cloudflare Named Tunnel or n8n workflow down.
-        // Surface a more helpful message than the generic "Network error".
-        errText = 'Network error — the chat assistant is temporarily unavailable. Please retry; if it persists, the service may need attention.';
+        errText = 'Network error: the chat assistant is temporarily unavailable. Please retry, or write to Taras on Telegram: ' + TELEGRAM_URL;
       } else {
         errText = 'Network error. Please check your connection and try again.';
       }
@@ -1087,13 +1182,12 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       isBusy = false;
       inputEl.disabled = false;
       sendBtn.disabled = false;
-      inputEl.focus();
+      if (FINE_POINTER) inputEl.focus();
     }
   }
 
   /* ---------- boot ---------- */
-  // Expose version for support / debugging.
-  try { window.__aiWidget = { version: WIDGET_VERSION, sessionId: SESSION_ID }; } catch (e) {}
+  try { window.__aiWidget = { version: WIDGET_VERSION, sessionId: SESSION_ID, open: () => openPanel(), close: () => closePanel() }; } catch (e) {}
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);
