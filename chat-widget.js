@@ -20,7 +20,7 @@
   // can read which build is loaded. Bump it whenever the widget changes
   // in a user-visible way, AND whenever STORAGE_KEY / STORAGE_RATE_KEY /
   // STORAGE_COUNT_KEY schema changes: that triggers a flush-and-restart.
-  const WIDGET_VERSION = '3.0.0';
+  const WIDGET_VERSION = '3.0.1';
   const STORAGE_VERSION_KEY = 'taras-ai-widget-version';
 
   // If the on-disk widget version differs from the running version, nuke
@@ -811,22 +811,46 @@ Tell me what you want to automate, or ask about his projects and experience. To 
           a[i * 3] = cx + Math.cos(ang) * rr; a[i * 3 + 1] = cy + Math.sin(ang) * rr; a[i * 3 + 2] = cz + gauss() * 0.12;
         }
       },
-      taras(a) { // bust silhouette: head, neck, shoulders and chest
+      taras(a) { // original helper bot: rounded head with wide visor, antenna, barrel torso, arms, hover ring
+        const parts = [
+          ['head', 0.26], ['visor', 0.14], ['antenna', 0.04], ['neck', 0.03],
+          ['torso', 0.25], ['chest', 0.05], ['armL', 0.06], ['armR', 0.06], ['ring', 0.11],
+        ];
+        const cum = []; let acc = 0; for (const p of parts) { acc += p[1]; cum.push(acc); }
         for (let i = 0; i < COUNT; i++) {
-          const k = rnd();
-          let x, y, z;
-          if (k < 0.34) { // head: ellipsoid shell
-            const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 1 + gauss() * 0.02;
-            x = s * Math.cos(th) * 0.58 * R; y = 1.15 + u * 0.74 * R; z = s * Math.sin(th) * 0.62 * R;
-          } else if (k < 0.40) { // neck
-            const th = rnd() * Math.PI * 2, h = rnd();
-            x = Math.cos(th) * 0.27; z = Math.sin(th) * 0.27; y = 0.25 + h * 0.3;
-          } else { // shoulders + chest: upper half of a wide ellipsoid, cut at the bottom
-            const u = rnd(), th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
-            x = s * Math.cos(th) * 1.75; y = 0.22 - (1 - u) * 1.9 * 0.9 + u * 0.12; z = s * Math.sin(th) * 0.7;
-            y = Math.min(y, 0.3);
+          const k = rnd() * acc; let part = parts[parts.length - 1][0];
+          for (let j = 0; j < cum.length; j++) if (k < cum[j]) { part = parts[j][0]; break; }
+          let x = 0, y = 0, z = 0;
+          const th = rnd() * Math.PI * 2;
+          if (part === 'head') { // squashed sphere shell
+            const u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u);
+            x = s * Math.cos(th) * 0.95; y = 1.35 + u * 0.62; z = s * Math.sin(th) * 0.78;
+          } else if (part === 'visor') { // wide glowing band on the front of the head
+            const ang = (rnd() - 0.5) * 2.1, hh = (rnd() - 0.5) * 0.36;
+            x = Math.sin(ang) * 0.99; z = Math.cos(ang) * 0.82; y = 1.38 + hh;
+          } else if (part === 'antenna') {
+            if (rnd() < 0.6) { x = gauss() * 0.02; z = gauss() * 0.02; y = 1.95 + rnd() * 0.42; }
+            else { const u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u); x = s * Math.cos(th) * 0.1; y = 2.42 + u * 0.1; z = s * Math.sin(th) * 0.1; }
+          } else if (part === 'neck') {
+            x = Math.cos(th) * 0.22; z = Math.sin(th) * 0.22; y = 0.62 + rnd() * 0.2;
+          } else if (part === 'torso') { // barrel: wider in the middle
+            const h = rnd(), r = 0.72 + 0.14 * Math.sin(h * Math.PI);
+            x = Math.cos(th) * r; z = Math.sin(th) * r * 0.85; y = -0.75 + h * 1.35;
+            if (rnd() < 0.18) { const rr = Math.sqrt(rnd()) * r; x = Math.cos(th) * rr; z = Math.sin(th) * rr * 0.85; y = rnd() < 0.5 ? -0.75 : 0.6; }
+          } else if (part === 'chest') { // round light on the chest
+            const rr = Math.sqrt(rnd()) * 0.2; x = Math.cos(th) * rr; y = -0.05 + Math.sin(th) * rr; z = 0.8;
+          } else if (part === 'armL' || part === 'armR') { // arm raised in a wave (L) or hanging (R)
+            const sgn = part === 'armL' ? -1 : 1, t = rnd();
+            const r = 0.13 * Math.sqrt(rnd()) + 0.03;
+            if (part === 'armL') { x = sgn * (0.88 + t * 0.55); y = 0.25 + t * 0.75; }
+            else { x = sgn * (0.9 + t * 0.15); y = 0.25 - t * 0.85; }
+            x += Math.cos(th) * r; z = Math.sin(th) * r;
+            if (t > 0.92) { x *= 1.02; y += part === 'armL' ? 0.06 : -0.06; }
+          } else { // hover ring under the body
+            const R = 0.9 + gauss() * 0.06;
+            x = Math.cos(th) * R; z = Math.sin(th) * R * 0.85; y = -1.12 + gauss() * 0.04;
           }
-          a[i * 3] = x; a[i * 3 + 1] = y - 0.15; a[i * 3 + 2] = z;
+          a[i * 3] = x; a[i * 3 + 1] = y - 0.35; a[i * 3 + 2] = z;
         }
       },
       data(a) { // flowing wave field + double helix spine
