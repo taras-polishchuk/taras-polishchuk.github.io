@@ -1,13 +1,13 @@
 # Taras Polishchuk
 
-> Solution Architect and AI Automation Engineer. Builds production AI automation for companies: agent systems, n8n workflows, CRM and lead automation, chatbots, internal tools. 5+ years of production engineering across AI, web and Shopify Plus. Kyiv, Ukraine, remote worldwide, UTC+2.
+> AI Solutions Architect / Automation Engineer. Builds production AI automation for companies: agent systems, n8n workflows, CRM and lead automation, chatbots, internal tools. 5+ years of production engineering across AI, web and Shopify Plus. Kyiv, Ukraine, remote worldwide, UTC+2.
 
 Site: https://taras-polishchuk.github.io/
 Contact: poli.taras.shchuk@gmail.com, https://t.me/taras_pie, https://www.linkedin.com/in/taras-p-349902213/, https://github.com/taras-polishchuk
 Book a call: https://calendar.app.google/VN55jao7H4GcvMqq5
 
 ## Current role
-- Solution Architect and Team Lead, AI automation, German B2B company (NDA), Aug 2026 to present. Built the AI automation practice from scratch; full stack deployed in about 3 months: CRM and lead automation, customer lifecycle engine, onboarding, agent runtime with persistent memory, internal tools and dashboards, training platforms, chat widget with voice agent. Live systems atlas of 82 systems and 372 URLs. Leads a team of automation specialists, works directly with the CEO.
+- AI Solutions Architect / Automation Engineer, German B2B company (NDA), Aug 2026 to present. Built the AI automation practice from scratch; full stack deployed in about 3 months: CRM and lead automation, customer lifecycle engine, onboarding, agent runtime with persistent memory, internal tools and dashboards, training platforms, chat widget with voice agent. Live systems atlas of 82 systems and 372 URLs. Leads a team of automation specialists, works directly with the CEO.
 
 ## Services
 - AI automation stack for a company (CRM, leads, onboarding, internal tools, agent runtime), self-hosted or cloud.
@@ -30,7 +30,7 @@ Book a call: https://calendar.app.google/VN55jao7H4GcvMqq5
 - Landing-page playbook: https://github.com/taras-polishchuk/landing-page-playbook
 
 ## Experience
-- Aug 2026 to present: Solution Architect and Team Lead, German B2B company (NDA), remote.
+- Aug 2026 to present: AI Solutions Architect / Automation Engineer, German B2B company (NDA), remote.
 - Mar 2026 to present: Independent AI automation engineer, freelance.
 - Sep 2024 to Mar 2026: Shopify Developer, Lime (Shopify agency), remote.
 - Jan 2021 to Sep 2024: Frontend Developer, LLC Global Support Services, Kyiv.
