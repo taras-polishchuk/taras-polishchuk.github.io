@@ -3,7 +3,7 @@
 
   <!-- Portfolio homepage -->
   <url>
-    <loc>https://taras-polishchuk.github.io/</loc>
+    <loc>https://taraspolishchuk.com/</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
@@ -11,91 +11,91 @@
 
   <!-- Blog index -->
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/</loc>
+    <loc>https://taraspolishchuk.com/blog/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Blog articles -->
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-sections-blocks-os2-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-sections-blocks-os2-guide.html</loc>
     <lastmod>2026-03-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/css-custom-properties-design-tokens.html</loc>
+    <loc>https://taraspolishchuk.com/blog/css-custom-properties-design-tokens.html</loc>
     <lastmod>2026-03-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/ai-assisted-frontend-development-workflow.html</loc>
+    <loc>https://taraspolishchuk.com/blog/ai-assisted-frontend-development-workflow.html</loc>
     <lastmod>2026-03-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-checkout-ui-extensions-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-checkout-ui-extensions-guide.html</loc>
     <lastmod>2026-04-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-metafields-metaobjects-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-metafields-metaobjects-guide.html</loc>
     <lastmod>2026-04-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/github-copilot-instructions-file-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/github-copilot-instructions-file-guide.html</loc>
     <lastmod>2026-05-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/claude-code-review-workflow.html</loc>
+    <loc>https://taraspolishchuk.com/blog/claude-code-review-workflow.html</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-liquid-filters-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-liquid-filters-guide.html</loc>
     <lastmod>2026-05-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-theme-performance-core-web-vitals.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-theme-performance-core-web-vitals.html</loc>
     <lastmod>2026-05-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/shopify-ajax-cart-api-guide.html</loc>
+    <loc>https://taraspolishchuk.com/blog/shopify-ajax-cart-api-guide.html</loc>
     <lastmod>2026-05-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/specialist-agent-contracts-design.html</loc>
+    <loc>https://taraspolishchuk.com/blog/specialist-agent-contracts-design.html</loc>
     <lastmod>2026-07-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/blog/wispr-flow-reverse-engineering.html</loc>
+    <loc>https://taraspolishchuk.com/blog/wispr-flow-reverse-engineering.html</loc>
     <lastmod>2026-07-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -103,14 +103,14 @@
 
   <!-- Case studies -->
   <url>
-    <loc>https://taras-polishchuk.github.io/case-study-portfolio-agent.html</loc>
+    <loc>https://taraspolishchuk.com/case-study-portfolio-agent.html</loc>
     <lastmod>2026-06-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://taras-polishchuk.github.io/case-study-wispr-flow-bypass.html</loc>
+    <loc>https://taraspolishchuk.com/case-study-wispr-flow-bypass.html</loc>
     <lastmod>2026-07-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -130,5 +130,5 @@
     <priority>0.7</priority>
   </url>
 
-  <url><loc>https://taras-polishchuk.github.io/nexus/</loc><lastmod>2026-09-18</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://taraspolishchuk.com/nexus/</loc><lastmod>2026-09-18</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

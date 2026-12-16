@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head>
+<head><script>if(location.hostname==="taras-polishchuk.github.io")location.replace("https://taraspolishchuk.com"+location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=https://taraspolishchuk.com/blog/wispr-flow-reverse-engineering"></noscript>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reverse Engineering Wispr Flow Desktop Auth — Taras Polishchuk</title>
 <meta name="description" content="A technical walkthrough of reverse engineering an Electron desktop app's Supabase auth flow — OpenAPI discovery, app.asar unpacking, session.json injection, zero browser and zero captcha solver.">
-<link rel="canonical" href="https://taras-polishchuk.github.io/blog/wispr-flow-reverse-engineering.html">
+<link rel="canonical" href="https://taraspolishchuk.com/blog/wispr-flow-reverse-engineering.html">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://taras-polishchuk.github.io/blog/wispr-flow-reverse-engineering.html">
+<meta property="og:url" content="https://taraspolishchuk.com/blog/wispr-flow-reverse-engineering.html">
 <meta property="og:title" content="Reverse Engineering Wispr Flow Desktop Auth">
 <meta property="og:description" content="How I bypassed hCaptcha via a public OpenAPI endpoint and injected a session into an Electron app's plaintext JSON storage. 30 seconds, zero browser.">
-<meta property="og:image" content="https://taras-polishchuk.github.io/assets/og-taras-2026-12.jpg">
+<meta property="og:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
 <meta property="og:locale" content="en_US">
 <meta property="article:published_time" content="2026-07-14">
 <meta property="article:author" content="Taras Polishchuk">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Reverse Engineering Wispr Flow Desktop Auth">
 <meta name="twitter:description" content="30-second automated trial reset via API bypass and session injection.">
-<meta name="twitter:image" content="https://taras-polishchuk.github.io/assets/og-taras-2026-12.jpg">
+<meta name="twitter:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
@@ -31,13 +31,13 @@
   "@type": "BlogPosting",
   "headline": "Reverse Engineering Wispr Flow Desktop Auth",
   "description": "A technical walkthrough of reverse engineering an Electron desktop app's Supabase auth flow — OpenAPI discovery, app.asar unpacking, session.json injection, zero browser and zero captcha solver.",
-  "image": "https://taras-polishchuk.github.io/assets/Taras-Polishchuk.jpg",
-  "url": "https://taras-polishchuk.github.io/blog/wispr-flow-reverse-engineering.html",
+  "image": "https://taraspolishchuk.com/assets/Taras-Polishchuk.jpg",
+  "url": "https://taraspolishchuk.com/blog/wispr-flow-reverse-engineering.html",
   "datePublished": "2026-07-14",
   "dateModified": "2026-07-14",
   "inLanguage": "en-US",
-  "author": {"@type": "Person", "name": "Taras Polishchuk", "url": "https://taras-polishchuk.github.io/"},
-  "publisher": {"@type": "Person", "name": "Taras Polishchuk", "url": "https://taras-polishchuk.github.io/"},
+  "author": {"@type": "Person", "name": "Taras Polishchuk", "url": "https://taraspolishchuk.com/"},
+  "publisher": {"@type": "Person", "name": "Taras Polishchuk", "url": "https://taraspolishchuk.com/"},
   "keywords": ["reverse engineering", "electron", "supabase", "hCaptcha bypass", "api discovery", "session injection", "trial reset", "desktop app", "openapi"]
 }
 </script>

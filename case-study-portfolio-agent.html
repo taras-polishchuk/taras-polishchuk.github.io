@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head>
+<head><script>if(location.hostname==="taras-polishchuk.github.io")location.replace("https://taraspolishchuk.com"+location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=https://taraspolishchuk.com/case-study-portfolio-agent"></noscript>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Case Study: Portfolio AI Assistant (n8n) — Taras Polishchuk</title>
 <meta name="description" content="Production n8n workflow with three-layer prompt injection defense. 11 nodes, 26 tests, live on taras-polishchuk.github.io.">
-<link rel="canonical" href="https://taras-polishchuk.github.io/case-study-portfolio-agent.html">
+<link rel="canonical" href="https://taraspolishchuk.com/case-study-portfolio-agent.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Case Study: Portfolio AI Assistant (n8n)">
 <meta property="og:description" content="Production n8n workflow hardened against prompt injection with three independent defense layers.">
@@ -115,14 +115,14 @@ footer { margin-top: 80px; padding: 32px 0; border-top: 1px solid var(--border);
   <div><strong>Workflow nodes</strong><span>11</span></div>
   <div><strong>Tests</strong><span>27 static + 26 live adversarial</span></div>
   <div><strong>Defense layers</strong><span>3 (pre-LLM · system · post-LLM)</span></div>
-  <div><strong>Try it</strong><span><a href="https://taras-polishchuk.github.io/#ai-assistant-hint">taras-polishchuk.github.io</a></span></div>
+  <div><strong>Try it</strong><span><a href="https://taraspolishchuk.com/#ai-assistant-hint">taras-polishchuk.github.io</a></span></div>
 </div>
 
 <div class="tldr">
 <p><strong>TL;DR.</strong> The chat assistant on my portfolio site is a real n8n workflow I built and run. Eleven nodes, three layers of prompt injection defense, 26 adversarial tests, persistent SQLite database, hosted behind a Cloudflare tunnel with Tailscale fallback. The whole pipeline is open source in my monorepo and reproducible with one command.</p>
 </div>
 
-<a href="https://taras-polishchuk.github.io/#ai-assistant-hint" class="demo-link">Try the live demo →</a>
+<a href="https://taraspolishchuk.com/#ai-assistant-hint" class="demo-link">Try the live demo →</a>
 
 <h2>The problem</h2>
 <p>Most portfolio chatbots are toy demos: a chat widget calls an LLM directly, the LLM answers whatever it wants, the visitor moves on. I wanted to ship something with three properties:</p>

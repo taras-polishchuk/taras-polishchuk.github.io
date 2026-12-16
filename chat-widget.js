@@ -406,7 +406,7 @@ const CSS = `
   const BOOKING_URL = 'https://calendar.app.google/VN55jao7H4GcvMqq5';
   const TELEGRAM_URL = 'https://t.me/taras_pie';
   const LINKEDIN_URL = 'https://www.linkedin.com/in/taras-p-349902213/';
-  const SITE_ORIGIN = 'https://taras-polishchuk.github.io/';
+  const SITE_ORIGIN = 'https://taraspolishchuk.com/';
   const AVATAR_URL = new URL('assets/Taras-Polishchuk-128.webp', SITE_ORIGIN).href;
   // three.js r171, vendored (no third-party CDN). Lazy-loaded on first open.
   const SCRIPT_BASE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : SITE_ORIGIN;

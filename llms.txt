@@ -2,7 +2,7 @@
 
 > AI Solutions Architect / Automation Engineer. Builds production AI automation for companies: agent systems, n8n workflows, CRM and lead automation, chatbots, internal tools. 5+ years of production engineering across AI, web and Shopify Plus. Kyiv, Ukraine, remote worldwide, UTC+2.
 
-Site: https://taras-polishchuk.github.io/
+Site: https://taraspolishchuk.com/
 Contact: poli.taras.shchuk@gmail.com, https://t.me/taras_pie, https://www.linkedin.com/in/taras-p-349902213/, https://github.com/taras-polishchuk
 Book a call: https://calendar.app.google/VN55jao7H4GcvMqq5
 
@@ -19,12 +19,12 @@ Book a call: https://calendar.app.google/VN55jao7H4GcvMqq5
 - QA copilot for a Shopify client's QA team: reads Jira, checks Figma, writes test docs in Testomat.io and Confluence, builds release test plans from code diffs, comments in Slack. Handles about 70% of task testing.
 - Chatbots for small businesses: an Instagram shop assistant answering 200 to 300 customers a month; Telegram and voice assistants (VAPI).
 - Hotel group website rebuilt from scratch: 7 hotels, 15 to 20 rooms each, CMS, admin panel, booking.
-- AI Portfolio Assistant: hardened n8n agent live on the site, 3-layer prompt-injection defense, pytest suite (80+ tests, unit + e2e). https://taras-polishchuk.github.io/case-study-portfolio-agent.html and https://github.com/taras-polishchuk/portfolio-agent-hardening
+- AI Portfolio Assistant: hardened n8n agent live on the site, 3-layer prompt-injection defense, pytest suite (80+ tests, unit + e2e). https://taraspolishchuk.com/case-study-portfolio-agent.html and https://github.com/taras-polishchuk/portfolio-agent-hardening
 - case-04: multi-agent AI discovery platform, 7 specialist agents, 8 provider adapters, SvelteKit, TypeScript, Zod.
 - Agent operating environment on Hermes Agent (Nous Research): agent profiles on kanban boards, pixel-office dashboard, Telegram approvals. https://github.com/taras-polishchuk/operator-office-plugin and https://github.com/taras-polishchuk/agent-contracts
 - AI video pipeline for YouTube Shorts: sourcing, scripting, fact-checking with a second model family, TTS, rendering. https://github.com/taras-polishchuk/video-factory
 - Website factory: brief to generated SvelteKit site with Directus CMS, Docker, Hetzner via OpenTofu, live HTTPS preview. 11 stages, 11 CI gates.
-- OperatorOS (MIT, v0.8.7) and Workspace OS: https://taras-polishchuk.github.io/operatoros-framework/ and https://github.com/taras-polishchuk/workspace-os
+- OperatorOS (MIT, v0.8.7) and Workspace OS: https://taraspolishchuk.com/operatoros-framework/ and https://github.com/taras-polishchuk/workspace-os
 - WhisperClip: Windows push-to-talk transcription with local Whisper. https://github.com/taras-polishchuk/whisper-clip-win
 - Shopify Plus engineering at Lime (2024 to 2026): 5+ storefronts, OS 2.0, Checkout UI Extensions, Functions, Klaviyo.
 - Landing-page playbook: https://github.com/taras-polishchuk/landing-page-playbook
@@ -45,7 +45,7 @@ Ukrainian (native), English (B2), Spanish (conversational).
 No fine-tuning of foundation models, no Kubernetes or Terraform at scale, no production RAG serving thousands of users yet.
 
 ## Pages
-- https://taras-polishchuk.github.io/ : profile, services, work, FAQ
-- https://taras-polishchuk.github.io/blog/ : articles on AI agents, n8n, Shopify, frontend
-- https://taras-polishchuk.github.io/case-study-portfolio-agent.html : n8n agent hardening case study
-- https://taras-polishchuk.github.io/case-study-wispr-flow-bypass.html : reverse-engineering case study
+- https://taraspolishchuk.com/ : profile, services, work, FAQ
+- https://taraspolishchuk.com/blog/ : articles on AI agents, n8n, Shopify, frontend
+- https://taraspolishchuk.com/case-study-portfolio-agent.html : n8n agent hardening case study
+- https://taraspolishchuk.com/case-study-wispr-flow-bypass.html : reverse-engineering case study
