@@ -23,10 +23,6 @@
 <meta name="twitter:title" content="How to Write a .github/copilot-instructions.md That Actually Works">
 <meta name="twitter:description" content="A practical guide to writing GitHub Copilot instruction files that improve suggestion quality across your whole project.">
 <meta name="twitter:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&display=swap" rel="stylesheet">
 
 <script type="application/ld+json">
 {
@@ -72,15 +68,15 @@
   --radius-xl: 1rem;     --radius-2xl: 1.5rem; --radius-full: 9999px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --color-bg:          #0a0a0b;
-  --color-surface:     #111113;
-  --color-border:      rgba(255,255,255,0.07);
-  --color-divider:     rgba(255,255,255,0.04);
-  --color-text:        #e8e8f0;
-  --color-text-muted:  rgba(232,232,240,0.5);
-  --color-text-faint:  rgba(232,232,240,0.25);
-  --color-primary:     #7c6fff;
-  --color-accent:      #4eecc8;
+  --color-bg:          #f3efe6;
+  --color-surface:     #fbf9f4;
+  --color-border:      rgba(18,18,20,0.07);
+  --color-divider:     rgba(18,18,20,0.04);
+  --color-text:        #121214;
+  --color-text-muted:  rgba(18,18,20,0.5);
+  --color-text-faint:  rgba(18,18,20,0.25);
+  --color-primary:     #b83a08;
+  --color-accent:      #b83a08;
 
   --font-display: 'Cabinet Grotesk', 'Inter', sans-serif;
   --font-body:    'Inter', sans-serif;
@@ -99,7 +95,7 @@ body {
   line-height: 1.75;
 }
 a { color: inherit; text-decoration: none; }
-::selection { background: rgba(124,111,255,0.3); color: var(--color-text); }
+::selection { background: rgba(255,91,31,0.3); color: var(--color-text); }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
 
 body::before {
@@ -108,7 +104,7 @@ body::before {
   top: -20%; left: 50%;
   transform: translateX(-50%);
   width: 800px; height: 600px;
-  background: radial-gradient(ellipse, rgba(124,111,255,0.05) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(255,91,31,0.05) 0%, transparent 70%);
   pointer-events: none; z-index: 0;
 }
 
@@ -125,11 +121,11 @@ body::before {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: rgba(255,255,255,0.02);
+  background: rgba(18,18,20,0.02);
   margin-bottom: var(--space-10);
   transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out), background 180ms var(--ease-out);
 }
-.nav-back:hover { color: var(--color-text); border-color: rgba(124,111,255,0.25); background: rgba(124,111,255,0.06); }
+.nav-back:hover { color: var(--color-text); border-color: rgba(255,91,31,0.25); background: rgba(255,91,31,0.06); }
 
 .article-header { margin-bottom: var(--space-12); }
 .article-eyebrow {
@@ -167,13 +163,13 @@ body::before {
   letter-spacing: 0.06em; text-transform: uppercase;
   padding: 2px var(--space-3);
   border-radius: var(--radius-full);
-  background: rgba(78,236,200,0.08);
-  border: 1px solid rgba(78,236,200,0.18);
+  background: rgba(255,91,31,0.08);
+  border: 1px solid rgba(255,91,31,0.18);
   color: var(--color-accent);
 }
 .tag--purple {
-  background: rgba(124,111,255,0.1);
-  border-color: rgba(124,111,255,0.2);
+  background: rgba(255,91,31,0.1);
+  border-color: rgba(255,91,31,0.2);
   color: var(--color-primary);
 }
 
@@ -200,7 +196,7 @@ body::before {
 .article-body a {
   color: var(--color-primary);
   text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-color: rgba(124,111,255,0.35);
+  text-decoration-color: rgba(255,91,31,0.35);
   transition: text-decoration-color 180ms;
 }
 .article-body a:hover { text-decoration-color: var(--color-primary); }
@@ -229,13 +225,13 @@ body::before {
 }
 .article-body code {
   color: var(--color-accent);
-  background: rgba(78,236,200,0.07);
+  background: rgba(255,91,31,0.07);
   padding: 0.15em 0.45em;
   border-radius: var(--radius-sm);
   font-family: var(--font-mono); font-size: 0.875em;
 }
 .article-body pre code { color: var(--color-text); background: none; padding: 0; font-size: 1em; }
-.code-comment { color: rgba(232,232,240,0.3); }
+.code-comment { color: rgba(18,18,20,0.3); }
 .code-string  { color: var(--color-accent); }
 .code-keyword { color: var(--color-primary); }
 .code-h      { color: #e4b870; font-weight: 700; }
@@ -243,12 +239,12 @@ body::before {
 
 .callout {
   border-left: 3px solid var(--color-primary);
-  background: rgba(124,111,255,0.06);
+  background: rgba(255,91,31,0.06);
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   padding: var(--space-4) var(--space-5);
   margin: var(--space-6) 0;
 }
-.callout--accent { border-left-color: var(--color-accent); background: rgba(78,236,200,0.05); }
+.callout--accent { border-left-color: var(--color-accent); background: rgba(255,91,31,0.05); }
 .callout p { margin-bottom: 0; color: var(--color-text-muted); }
 .callout p + p { margin-top: var(--space-3); }
 .callout strong { color: var(--color-text); }
@@ -283,20 +279,20 @@ body::before {
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-sm); font-weight: 600;
   padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-lg); background: var(--color-primary); color: #fff;
+  border-radius: var(--radius-lg); background: var(--color-primary); color: #121214;
   transition: opacity 180ms, transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-  box-shadow: 0 4px 24px rgba(124,111,255,0.3);
+  box-shadow: 0 4px 24px rgba(255,91,31,0.3);
 }
-.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(124,111,255,0.4); }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,91,31,0.4); }
 .btn-secondary {
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-sm); font-weight: 500;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-lg); border: 1px solid var(--color-border);
-  color: var(--color-text-muted); background: rgba(255,255,255,0.02);
+  color: var(--color-text-muted); background: rgba(18,18,20,0.02);
   transition: color 180ms, border-color 180ms, background 180ms;
 }
-.btn-secondary:hover { color: var(--color-text); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+.btn-secondary:hover { color: var(--color-text); border-color: rgba(18,18,20,0.15); background: rgba(18,18,20,0.04); }
 
 .page-footer {
   margin-top: var(--space-12); padding-top: var(--space-8);
@@ -325,8 +321,14 @@ body::before {
   .byline-tags { margin-left: 0; margin-top: var(--space-2); }
 }
 </style>
+<link rel="stylesheet" href="../assets/pages.css?v=1">
 </head>
 <body>
+<nav class="site-nav" aria-label="Site"><div class="site-nav-inner">
+  <a class="brand" href="../"><img src="../assets/Taras-Polishchuk-128.webp" alt="" width="32" height="32">Taras Polishchuk</a>
+  <a class="l" href="../#work">Work</a><a class="l" href="../blog/">Blog</a>
+  <a class="cta" href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener">Book a call</a>
+</div></nav>
 <div class="page-wrapper">
 
   <a

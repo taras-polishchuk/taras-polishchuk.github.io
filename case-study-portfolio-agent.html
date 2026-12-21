@@ -10,20 +10,19 @@
 <meta property="og:title" content="Case Study: Portfolio AI Assistant (n8n)">
 <meta property="og:description" content="Production n8n workflow hardened against prompt injection with three independent defense layers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-basile='central' font-family='sans-serif' font-size='20' fill='white'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0a0a0a;
-  --surface: #111;
-  --surface-2: #1a1a1a;
-  --border: #222;
-  --text: #f5f5f5;
-  --text-muted: #999;
-  --accent: #14b8a6;
-  --accent-2: #0d9488;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --ok: #22c55e;
+  --bg: #f3efe6;
+  --surface: #fbf9f4;
+  --surface-2: #ffffff;
+  --border: rgba(18,18,20,.14);
+  --text: #121214;
+  --text-muted: #45433f;
+  --accent: #b83a08;
+  --accent-2: #ff5b1f;
+  --warning: #a85d00;
+  --danger: #b42318;
+  --ok: #1c7a3e;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -51,17 +50,17 @@ h3 { font-size: 18px; margin: 32px 0 12px; font-weight: 600; color: var(--accent
 .meta span { color: var(--text); }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
-.badge.accent { background: rgba(20,184,166,0.1); border-color: var(--accent); color: var(--accent); }
-pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #d4d4d4; margin: 12px 0; }
+.badge.accent { background: rgba(255,91,31,0.1); border-color: var(--accent); color: var(--accent); }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #2b2a27; margin: 12px 0; }
 code.inline { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--accent); }
 .architecture {
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   padding: 24px; margin: 24px 0; font-family: 'JetBrains Mono', monospace;
   font-size: 13px; line-height: 1.6; white-space: pre; overflow-x: auto;
-  color: #d4d4d4;
+  color: #2b2a27;
 }
 .tldr {
-  background: linear-gradient(135deg, rgba(20,184,166,0.08), rgba(13,148,136,0.03));
+  background: linear-gradient(135deg, rgba(255,91,31,0.08), rgba(255,91,31,0.03));
   border-left: 3px solid var(--accent); padding: 20px 24px;
   border-radius: 0 8px 8px 0; margin: 24px 0;
 }
@@ -80,14 +79,20 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
 footer { margin-top: 80px; padding: 32px 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 14px; }
 .demo-link {
   display: inline-flex; align-items: center; gap: 8px;
-  background: var(--accent); color: #0a0a0a;
+  background: var(--accent); color: #f3efe6;
   padding: 12px 24px; border-radius: 8px; font-weight: 600;
   margin: 16px 0; transition: background 0.15s;
 }
-.demo-link:hover { background: #0d9488; text-decoration: none; }
+.demo-link:hover { background: #ff5b1f; text-decoration: none; }
 </style>
+<link rel="stylesheet" href="./assets/pages.css?v=1">
 </head>
 <body>
+<nav class="site-nav" aria-label="Site"><div class="site-nav-inner">
+  <a class="brand" href="./"><img src="./assets/Taras-Polishchuk-128.webp" alt="" width="32" height="32">Taras Polishchuk</a>
+  <a class="l" href="./#work">Work</a><a class="l" href="./blog/">Blog</a>
+  <a class="cta" href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener">Book a call</a>
+</div></nav>
 <div class="container">
 
 <nav class="top-nav">
