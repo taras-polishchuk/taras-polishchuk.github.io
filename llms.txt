@@ -1,5 +1,7 @@
 # Taras Polishchuk
 
+Interactive example: https://taraspolishchuk.com/#bench demonstrates lead validation, routing and approval using local rules and sample messages, not a live CRM.
+
 > AI Solutions Architect / Automation Engineer. Builds production AI automation for companies: agent systems, n8n workflows, CRM and lead automation, chatbots, internal tools. 5+ years of production engineering across AI, web and Shopify Plus. Kyiv, Ukraine, remote worldwide, UTC+2.
 
 Site: https://taraspolishchuk.com/
