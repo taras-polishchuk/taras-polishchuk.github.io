@@ -20,7 +20,7 @@
   // can read which build is loaded. Bump it whenever the widget changes
   // in a user-visible way, AND whenever STORAGE_KEY / STORAGE_RATE_KEY /
   // STORAGE_COUNT_KEY schema changes: that triggers a flush-and-restart.
-  const WIDGET_VERSION = '3.0.1';
+  const WIDGET_VERSION = '3.1.0';
   const STORAGE_VERSION_KEY = 'taras-ai-widget-version';
 
   // If the on-disk widget version differs from the running version, nuke
@@ -137,20 +137,20 @@
 
   /* ---------- styles (injected, scoped under #ai-assistant-root) ----------
      v3 "cosmos": dark cinematic stage, three.js particle cloud, glass panel.
-     Palette: bg #05070d, text #eef2f8, muted #8a94a8, lines rgba(255,255,255,.09),
-     glass rgba(14,18,30,.55) + blur, accent #7fd8ff, second accent #e8c27a. */
+     Palette: bg #0b0b0c, text #f3efe6, muted #a39e93, lines rgba(255,255,255,.09),
+     glass rgba(14,18,30,.55) + blur, accent #ff8552, second accent #ff5b1f. */
 const CSS = `
   #ai-assistant-root { all: initial; }
   #ai-assistant-root, #ai-assistant-root * { box-sizing: border-box; }
   #ai-assistant-root {
-    --c-bg: #05070d;
-    --c-text: #eef2f8;
-    --c-muted: #8a94a8;
+    --c-bg: #0b0b0c;
+    --c-text: #f3efe6;
+    --c-muted: #a39e93;
     --c-line: rgba(255, 255, 255, 0.09);
-    --c-glass: rgba(14, 18, 30, 0.55);
-    --c-glass-strong: rgba(14, 18, 30, 0.82);
-    --c-blue: #7fd8ff;
-    --c-gold: #e8c27a;
+    --c-glass: rgba(22, 22, 24, 0.55);
+    --c-glass-strong: rgba(22, 22, 24, 0.82);
+    --c-blue: #ff8552;
+    --c-gold: #ff5b1f;
     --c-err: #ff8a80;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -166,24 +166,24 @@ const CSS = `
     display: flex; align-items: center; justify-content: center;
     background: rgba(8, 11, 20, 0.72);
     -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(127, 216, 255, 0.38);
+    border: 1px solid rgba(255, 133, 82, 0.38);
     color: var(--c-blue); cursor: pointer; padding: 0;
-    box-shadow: 0 0 0 6px rgba(127, 216, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 28px rgba(127, 216, 255, 0.22);
+    box-shadow: 0 0 0 6px rgba(255, 133, 82, 0.06), 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 28px rgba(255, 133, 82, 0.22);
     transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), opacity 200ms;
   }
   #ai-assistant-root .ai-fab::after {
     content: ""; position: absolute; inset: -7px; border-radius: 50%;
-    border: 1px solid rgba(127, 216, 255, 0.25);
+    border: 1px solid rgba(255, 133, 82, 0.25);
     animation: ai-orbit 3.2s var(--ease) infinite;
   }
   @keyframes ai-orbit { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
-  #ai-assistant-root .ai-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 6px rgba(232, 194, 122, 0.08), 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 34px rgba(232, 194, 122, 0.3); border-color: rgba(232, 194, 122, 0.6); color: var(--c-gold); }
+  #ai-assistant-root .ai-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 6px rgba(255, 91, 31, 0.08), 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 34px rgba(255, 91, 31, 0.3); border-color: rgba(255, 91, 31, 0.6); color: var(--c-gold); }
   #ai-assistant-root .ai-fab:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 4px; }
   #ai-assistant-root .ai-fab-icon { display: flex; line-height: 0; }
   #ai-assistant-root .ai-fab-icon svg { width: 27px; height: 27px; }
   #ai-assistant-root .ai-fab-badge {
     position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%;
-    background: #ffd60a; border: 2px solid #05070d; box-shadow: 0 0 10px rgba(255, 214, 10, 0.6);
+    background: #ff5b1f; border: 2px solid #0b0b0c; box-shadow: 0 0 10px rgba(255, 91, 31, 0.6);
   }
   #ai-assistant-root[data-open="true"] .ai-fab { opacity: 0; pointer-events: none; transform: scale(0.8); }
   #ai-assistant-root .ai-fab-label {
@@ -205,9 +205,9 @@ const CSS = `
   #ai-assistant-root .ai-static-bg {
     position: absolute; inset: 0;
     background:
-      radial-gradient(60% 45% at 50% 34%, rgba(127, 216, 255, 0.22), transparent 70%),
-      radial-gradient(30% 25% at 62% 30%, rgba(232, 194, 122, 0.12), transparent 70%),
-      radial-gradient(120% 90% at 50% 120%, #0b1222, var(--c-bg));
+      radial-gradient(60% 45% at 50% 34%, rgba(255, 133, 82, 0.22), transparent 70%),
+      radial-gradient(30% 25% at 62% 30%, rgba(255, 91, 31, 0.12), transparent 70%),
+      radial-gradient(120% 90% at 50% 120%, #1d120c, var(--c-bg));
   }
   #ai-assistant-root .ai-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.7) 100%); }
   #ai-assistant-root .ai-grain {
@@ -216,6 +216,20 @@ const CSS = `
     animation: ai-grain 0.9s steps(4) infinite;
   }
   @keyframes ai-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-2%, -3%); } 100% { transform: translate(0, 0); } }
+
+  #ai-assistant-root .ai-backdrop { position: fixed; left: 0; right: 0; top: -100vh; bottom: -100vh; z-index: 2147483000; background: var(--c-bg); display: none; }
+  #ai-assistant-root[data-open="true"] .ai-backdrop { display: block; }
+  #ai-assistant-root .ai-stage { touch-action: none; }
+  #ai-assistant-root .ai-messages { touch-action: pan-y; }
+  #ai-assistant-root .ai-quick { touch-action: pan-x; }
+  #ai-assistant-root .ai-top { transform: translateY(var(--ai-vv-top, 0px)); }
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-center { bottom: calc(var(--ai-kb, 0px) + 8px); }
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-messages { max-height: max(90px, calc(var(--ai-vv-h, 100vh) - 250px)); }
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-hint,
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-cta-row,
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-rail,
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-title,
+  #ai-assistant-root .ai-stage[data-kb="true"] .ai-sub { display: none; }
 
   /* ---------- Top bar ---------- */
   #ai-assistant-root .ai-top {
@@ -226,7 +240,7 @@ const CSS = `
   #ai-assistant-root .ai-who { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
   #ai-assistant-root .ai-avatar {
     position: relative; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
-    border: 1px solid rgba(127, 216, 255, 0.4); background: #0e1424;
+    border: 1px solid rgba(255, 133, 82, 0.4); background: #1b1b1e;
     display: flex; align-items: center; justify-content: center; font: 500 13px/1 var(--font); color: var(--c-blue);
   }
   #ai-assistant-root .ai-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
@@ -238,17 +252,17 @@ const CSS = `
   #ai-assistant-root .ai-book {
     display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px;
     font: 500 13px/1 var(--font); color: var(--c-gold); text-decoration: none; white-space: nowrap;
-    border: 1px solid rgba(232, 194, 122, 0.45); background: rgba(232, 194, 122, 0.06);
+    border: 1px solid rgba(255, 91, 31, 0.45); background: rgba(255, 91, 31, 0.06);
     transition: background 200ms, border-color 200ms, color 200ms;
   }
-  #ai-assistant-root .ai-book:hover { background: rgba(232, 194, 122, 0.16); border-color: var(--c-gold); }
+  #ai-assistant-root .ai-book:hover { background: rgba(255, 91, 31, 0.16); border-color: var(--c-gold); }
   #ai-assistant-root .ai-iconbtn {
     flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     background: var(--c-glass); border: 1px solid var(--c-line); color: var(--c-text); cursor: pointer; padding: 0;
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: border-color 200ms, color 200ms;
     text-decoration: none;
   }
-  #ai-assistant-root .ai-iconbtn:hover { border-color: rgba(127, 216, 255, 0.5); color: var(--c-blue); }
+  #ai-assistant-root .ai-iconbtn:hover { border-color: rgba(255, 133, 82, 0.5); color: var(--c-blue); }
   #ai-assistant-root .ai-iconbtn svg { width: 17px; height: 17px; }
   #ai-assistant-root .ai-iconbtn.ai-tg svg { width: 16px; height: 16px; }
 
@@ -274,7 +288,7 @@ const CSS = `
     width: min(720px, calc(100vw - 40px)); display: flex; flex-direction: column; align-items: stretch; gap: 14px;
   }
   #ai-assistant-root .ai-title { margin: 0; text-align: center; font: 300 clamp(30px, 4.4vw, 54px)/1.05 var(--font); letter-spacing: -0.02em; color: var(--c-text); }
-  #ai-assistant-root .ai-title, #ai-assistant-root .ai-sub { text-shadow: 0 0 18px rgba(5, 7, 13, 0.95), 0 0 4px rgba(5, 7, 13, 0.9); }
+  #ai-assistant-root .ai-title, #ai-assistant-root .ai-sub { text-shadow: 0 0 18px rgba(11, 11, 12, 0.95), 0 0 4px rgba(11, 11, 12, 0.9); }
   #ai-assistant-root .ai-title em { font-style: normal; color: var(--c-blue); }
   #ai-assistant-root .ai-sub { margin: -4px auto 4px; max-width: 560px; text-align: center; font: 400 15px/1.5 var(--font); color: var(--c-muted); }
   #ai-assistant-root .ai-stage[data-chatting="true"] .ai-title,
@@ -305,10 +319,10 @@ const CSS = `
   }
   @keyframes ai-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   #ai-assistant-root .ai-msg-bot { align-self: flex-start; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); border-bottom-left-radius: 6px; }
-  #ai-assistant-root .ai-msg-user { align-self: flex-end; background: rgba(127, 216, 255, 0.12); border: 1px solid rgba(127, 216, 255, 0.28); border-bottom-right-radius: 6px; }
+  #ai-assistant-root .ai-msg-user { align-self: flex-end; background: rgba(255, 133, 82, 0.12); border: 1px solid rgba(255, 133, 82, 0.28); border-bottom-right-radius: 6px; }
   #ai-assistant-root .ai-msg-error { align-self: flex-start; background: rgba(255, 138, 128, 0.08); border: 1px solid rgba(255, 138, 128, 0.3); color: #ffd2cd; }
   #ai-assistant-root .ai-msg strong { font-weight: 600; color: #fff; }
-  #ai-assistant-root .ai-msg-link { color: var(--c-blue); text-decoration: underline; text-decoration-color: rgba(127, 216, 255, 0.4); text-underline-offset: 2px; word-break: break-all; }
+  #ai-assistant-root .ai-msg-link { color: var(--c-blue); text-decoration: underline; text-decoration-color: rgba(255, 133, 82, 0.4); text-underline-offset: 2px; word-break: break-all; }
   #ai-assistant-root .ai-msg-link:hover { color: var(--c-gold); text-decoration-color: var(--c-gold); }
   #ai-assistant-root .ai-msg-meta { margin-top: 4px; font: 400 10px/1 var(--font); letter-spacing: 0.06em; color: var(--c-muted); opacity: 0.8; }
   #ai-assistant-root .ai-typing { align-self: flex-start; display: flex; gap: 5px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--c-line); }
@@ -323,7 +337,7 @@ const CSS = `
     padding: 8px 13px; border-radius: 999px; cursor: pointer; font: 400 13px/1.2 var(--font); color: var(--c-text);
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); transition: border-color 200ms, color 200ms, background 200ms;
   }
-  #ai-assistant-root .ai-quick-btn:hover { border-color: rgba(127, 216, 255, 0.5); color: var(--c-blue); background: rgba(127, 216, 255, 0.06); }
+  #ai-assistant-root .ai-quick-btn:hover { border-color: rgba(255, 133, 82, 0.5); color: var(--c-blue); background: rgba(255, 133, 82, 0.06); }
 
   #ai-assistant-root .ai-input-row { display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px 12px 18px; border-top: 1px solid var(--c-line); margin-top: 6px; }
   #ai-assistant-root .ai-input {
@@ -336,11 +350,11 @@ const CSS = `
   #ai-assistant-root .ai-input:disabled { opacity: 0.55; }
   #ai-assistant-root .ai-send {
     flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; padding: 0; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; color: #05070d;
-    background: var(--c-blue); border: 0; box-shadow: 0 0 22px rgba(127, 216, 255, 0.35);
+    display: flex; align-items: center; justify-content: center; color: #140700;
+    background: var(--c-gold); border: 0; box-shadow: 0 0 22px rgba(255, 133, 82, 0.35);
     transition: background 200ms, transform 150ms, box-shadow 200ms, opacity 150ms;
   }
-  #ai-assistant-root .ai-send:hover:not(:disabled) { background: var(--c-gold); box-shadow: 0 0 22px rgba(232, 194, 122, 0.45); }
+  #ai-assistant-root .ai-send:hover:not(:disabled) { background: var(--c-blue); box-shadow: 0 0 22px rgba(255, 91, 31, 0.45); }
   #ai-assistant-root .ai-send:active:not(:disabled) { transform: scale(0.94); }
   #ai-assistant-root .ai-send:disabled { opacity: 0.35; box-shadow: none; }
   #ai-assistant-root .ai-send:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
@@ -349,10 +363,10 @@ const CSS = `
   #ai-assistant-root .ai-cta-row { display: flex; justify-content: center; }
   #ai-assistant-root .ai-cta {
     display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none;
-    font: 500 14px/1 var(--font); color: #05070d; background: var(--c-gold); box-shadow: 0 0 26px rgba(232, 194, 122, 0.3);
+    font: 500 14px/1 var(--font); color: #0b0b0c; background: var(--c-gold); box-shadow: 0 0 26px rgba(255, 91, 31, 0.3);
     transition: transform 200ms var(--ease), box-shadow 200ms;
   }
-  #ai-assistant-root .ai-cta:hover { transform: translateY(-1px); box-shadow: 0 0 36px rgba(232, 194, 122, 0.5); }
+  #ai-assistant-root .ai-cta:hover { transform: translateY(-1px); box-shadow: 0 0 36px rgba(255, 91, 31, 0.5); }
   #ai-assistant-root .ai-stage[data-chatting="true"] .ai-cta-row { display: none; }
 
   #ai-assistant-root .ai-hint {
@@ -365,10 +379,10 @@ const CSS = `
   /* ---------- Custom cursor (fine pointers only) ---------- */
   #ai-assistant-root .ai-cursor {
     position: fixed; left: 0; top: 0; z-index: 2147483002; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
-    border: 1px solid rgba(127, 216, 255, 0.85); pointer-events: none; opacity: 0;
+    border: 1px solid rgba(255, 133, 82, 0.85); pointer-events: none; opacity: 0;
     transition: width 220ms var(--ease), height 220ms var(--ease), margin 220ms var(--ease), border-color 220ms, background 220ms, opacity 200ms;
   }
-  #ai-assistant-root .ai-cursor[data-hot="true"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--c-gold); background: rgba(232, 194, 122, 0.07); }
+  #ai-assistant-root .ai-cursor[data-hot="true"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--c-gold); background: rgba(255, 91, 31, 0.07); }
   @media (pointer: fine) {
     #ai-assistant-root .ai-stage[data-open="true"] ~ .ai-cursor[data-on="true"] { opacity: 1; }
     #ai-assistant-root .ai-stage, #ai-assistant-root .ai-stage button, #ai-assistant-root .ai-stage a { cursor: none; }
@@ -493,6 +507,41 @@ Tell me what you want to automate, or ask about his projects and experience. To 
   let cosmosLoading = false;
   let shapeIndex = 0;
   let prevOverflow = '';
+  let lockY = 0, prevBody = null, prevHtmlBg = '';
+  // Touch devices: overflow:hidden on <html> does not stop iOS Safari from scrolling the page
+  // under an open keyboard. Pin <body> instead and restore the scroll position on close.
+  function lockPage() {
+    prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    if (FINE_POINTER) return;
+    const b = document.body.style;
+    lockY = window.scrollY;
+    prevBody = { position: b.position, top: b.top, left: b.left, right: b.right, width: b.width };
+    prevHtmlBg = document.documentElement.style.backgroundColor;
+    b.position = 'fixed'; b.top = (-lockY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+    document.documentElement.style.backgroundColor = '#0b0b0c';
+  }
+  function unlockPage() {
+    document.documentElement.style.overflow = prevOverflow;
+    if (!prevBody) return;
+    Object.assign(document.body.style, prevBody); prevBody = null;
+    document.documentElement.style.backgroundColor = prevHtmlBg;
+    const root = document.documentElement, sb = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto'; window.scrollTo(0, lockY); root.style.scrollBehavior = sb;
+  }
+  // Keep the panel above the on-screen keyboard: iOS shrinks only the visual viewport.
+  function syncViewport() {
+    if (!stageEl) return;
+    const vv = window.visualViewport;
+    if (!vv || !isOpen) { stageEl.dataset.kb = 'false'; return; }
+    const full = stageEl.clientHeight || window.innerHeight;
+    const kb = Math.max(0, Math.round(full - vv.height - vv.offsetTop));
+    const on = kb > 120;
+    stageEl.style.setProperty('--ai-kb', (on ? kb : 0) + 'px');
+    stageEl.style.setProperty('--ai-vv-top', Math.max(0, Math.round(vv.offsetTop)) + 'px');
+    stageEl.style.setProperty('--ai-vv-h', Math.round(vv.height) + 'px');
+    if (stageEl.dataset.kb !== String(on)) { stageEl.dataset.kb = String(on); if (on) scrollToBottom(); }
+  }
 
   const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="0.6" fill="currentColor"/><circle cx="13" cy="10" r="0.6" fill="currentColor"/><circle cx="17" cy="10" r="0.6" fill="currentColor"/></svg>';
   const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
@@ -607,11 +656,12 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     stageEl.appendChild(center);
 
     stageEl.appendChild(el('div', { class: 'ai-hint' }, [
-      FINE_POINTER ? 'Mouse: attract · Scroll: shape · Click: pulse' : 'Tap: pulse · Swipe the rail: shape',
+      FINE_POINTER ? 'Move: attract · Scroll: shape · Click: pulse · It reacts as you type' : 'Tap: pulse · It reacts as you type',
       ' · ',
       el('a', { href: 'https://github.com/taras-polishchuk', target: '_blank', rel: 'noopener noreferrer' }, 'n8n + three.js'),
     ]));
 
+    rootEl.appendChild(el('div', { class: 'ai-backdrop', 'aria-hidden': 'true' }));
     rootEl.appendChild(stageEl);
 
     cursorEl = el('div', { class: 'ai-cursor', 'aria-hidden': 'true', dataset: { on: 'false', hot: 'false' } });
@@ -622,6 +672,18 @@ Tell me what you want to automate, or ask about his projects and experience. To 
   }
 
   function bindStageEvents() {
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', syncViewport);
+    }
+    // A finger drag outside the message list must not pan the page behind the chat.
+    stageEl.addEventListener('touchmove', (e) => {
+      if (e.target.closest && e.target.closest('.ai-messages, .ai-quick')) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    inputEl.addEventListener('focus', () => { setTimeout(syncViewport, 60); setTimeout(syncViewport, 350); });
+    inputEl.addEventListener('blur', () => { setTimeout(syncViewport, 120); });
+
     // Esc closes, keys 1-4 switch shape (not while typing).
     document.addEventListener('keydown', (e) => {
       if (!isOpen) return;
@@ -915,9 +977,9 @@ Tell me what you want to automate, or ask about his projects and experience. To 
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = uSize * uPR * (0.35 + aSeed * 0.85) / -mv.z;
-          vec3 blue = vec3(0.498, 0.847, 1.0);
-          vec3 gold = vec3(0.91, 0.76, 0.478);
-          float g = step(0.955 - uGold * 0.25, aSeed);
+          vec3 blue = vec3(0.953, 0.937, 0.902);
+          vec3 gold = vec3(1.0, 0.357, 0.122);
+          float g = step(0.86 - uGold * 0.2, aSeed);
           vCol = mix(blue, gold, g) + ring * 0.6;
           vA = (0.35 + 0.65 * fract(aSeed * 13.7)) * (0.75 + ring);
         }`,
@@ -1043,8 +1105,8 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     stageEl.dataset.open = 'true';
     stageEl.setAttribute('aria-hidden', 'false');
     fabEl.setAttribute('aria-expanded', 'true');
-    prevOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
+    lockPage();
+    syncViewport();
     startCosmos();
     setTimeout(() => { if (FINE_POINTER) inputEl.focus(); }, 60);
     scrollToBottom();
@@ -1062,7 +1124,9 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     stageEl.setAttribute('aria-hidden', 'true');
     fabEl.setAttribute('aria-expanded', 'false');
     cursorEl.dataset.on = 'false';
-    document.documentElement.style.overflow = prevOverflow;
+    if (inputEl) inputEl.blur();
+    unlockPage();
+    stageEl.dataset.kb = 'false';
     if (cosmos) cosmos.run(false);
     fabEl.focus({ preventScroll: true });
   }
@@ -1081,7 +1145,31 @@ Tell me what you want to automate, or ask about his projects and experience. To 
 
   /* Autosize the textarea: one line until the user pastes multi-line text
      or types a hard newline (Shift+Enter). Reset to one line on send. */
+  let typePulseAt = 0;
+  function typingRipple() {
+    if (!cosmos || !inputEl) return;
+    const now = performance.now();
+    if (now - typePulseAt < 220) return;
+    typePulseAt = now;
+    const r = inputEl.getBoundingClientRect();
+    const x = r.left + Math.min(r.width - 8, 12 + inputEl.value.length * 7.5 % Math.max(40, r.width));
+    cosmos.pulse(x, r.top - 40 - Math.random() * 120);
+  }
+  const TOPIC_SHAPES = [
+    ['taras', /\b(taras|who are you|experience|background|cv|resume|hire|hiring|role|team|salary|rate)\b/i],
+    ['data', /\b(data|crm|lead|leads|report|dashboard|analytics|database|numbers|price|cost|budget)\b/i],
+    ['systems', /\b(system|systems|automat\w*|workflow|n8n|integrat\w*|process|pipeline|agent|agents|bot|chatbot)\b/i],
+  ];
+  function shapeForTopic(text) {
+    for (const [id, re] of TOPIC_SHAPES) {
+      if (!re.test(text)) continue;
+      const i = SHAPES.findIndex((s) => s.id === id);
+      if (i >= 0 && i !== shapeIndex) setShape(i);
+      return;
+    }
+  }
   function autosizeInput() {
+    typingRipple();
     if (!inputEl) return;
     inputEl.style.height = 'auto';
     const next = Math.min(inputEl.scrollHeight, 120);
@@ -1178,6 +1266,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     scrollToBottom();
 
     setStatus('thinking', 'Thinking…');
+    shapeForTopic(text);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 60_000);
@@ -1206,6 +1295,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       if (typeof data?.output === 'string' && data.output.trim()) recordChatResponse(source);
       const reply = (data && (data.output || data.response || data.text)) || 'I have no answer for that right now.';
       addMessage('bot', reply);
+      if (cosmos) cosmos.pulse(window.innerWidth / 2, window.innerHeight * 0.3);
       history.push({ role: 'bot', text: reply, ts: Date.now() });
       saveHistory(history);
       setStatus('online', 'AI assistant · online');

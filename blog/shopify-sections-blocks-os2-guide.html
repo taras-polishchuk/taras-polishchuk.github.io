@@ -40,10 +40,6 @@
   "keywords": ["Shopify", "Online Store 2.0", "Shopify Sections", "Shopify Blocks", "Liquid", "Shopify Theme Development"]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800,900&display=swap" rel="stylesheet">
 <style>
 /* ============================
    DESIGN TOKENS (same as portfolio)
@@ -77,20 +73,20 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --color-bg:              #0a0a0b;
-  --color-surface:         #111113;
-  --color-surface-2:       #16161a;
-  --color-surface-offset:  #1c1c21;
-  --color-border:          rgba(255,255,255,0.07);
-  --color-divider:         rgba(255,255,255,0.04);
-  --color-text:            #e8e8f0;
-  --color-text-muted:      rgba(232,232,240,0.5);
-  --color-text-faint:      rgba(232,232,240,0.25);
-  --color-primary:         #7c6fff;
-  --color-primary-glow:    rgba(124,111,255,0.25);
-  --color-accent:          #4eecc8;
-  --color-code-bg:         #13131a;
-  --color-code-border:     rgba(124,111,255,0.15);
+  --color-bg:              #f3efe6;
+  --color-surface:         #fbf9f4;
+  --color-surface-2:       #ffffff;
+  --color-surface-offset:  #ffffff;
+  --color-border:          rgba(18,18,20,0.07);
+  --color-divider:         rgba(18,18,20,0.04);
+  --color-text:            #121214;
+  --color-text-muted:      rgba(18,18,20,0.5);
+  --color-text-faint:      rgba(18,18,20,0.25);
+  --color-primary:         #b83a08;
+  --color-primary-glow:    rgba(255,91,31,0.25);
+  --color-accent:          #b83a08;
+  --color-code-bg:         #fbf9f4;
+  --color-code-border:     rgba(255,91,31,0.15);
 
   --font-display: 'Cabinet Grotesk', 'Inter', sans-serif;
   --font-body:    'Inter', sans-serif;
@@ -117,7 +113,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
-::selection { background: rgba(124,111,255,0.3); color: var(--color-text); }
+::selection { background: rgba(255,91,31,0.3); color: var(--color-text); }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
 
 /* ============================
@@ -131,7 +127,7 @@ body::before {
   transform: translateX(-50%);
   width: 800px;
   height: 600px;
-  background: radial-gradient(ellipse, rgba(124,111,255,0.05) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(255,91,31,0.05) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -160,14 +156,14 @@ body::before {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: rgba(255,255,255,0.02);
+  background: rgba(18,18,20,0.02);
   margin-bottom: var(--space-10);
   transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out), background 180ms var(--ease-out);
 }
 .nav-back:hover {
   color: var(--color-text);
-  border-color: rgba(124,111,255,0.25);
-  background: rgba(124,111,255,0.06);
+  border-color: rgba(255,91,31,0.25);
+  background: rgba(255,91,31,0.06);
 }
 .nav-back svg { flex-shrink: 0; }
 
@@ -188,8 +184,8 @@ body::before {
   color: var(--color-primary);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: rgba(124,111,255,0.1);
-  border: 1px solid rgba(124,111,255,0.2);
+  background: rgba(255,91,31,0.1);
+  border: 1px solid rgba(255,91,31,0.2);
 }
 .eyebrow-date {
   font-size: var(--text-xs);
@@ -336,31 +332,31 @@ body::before {
   font-family: var(--font-mono);
   font-size: 0.875em;
   line-height: 1.7;
-  color: #c4b5fd;
+  color: #b83a08;
 }
 .article-body p code, .article-body li code {
-  background: rgba(124,111,255,0.1);
-  border: 1px solid rgba(124,111,255,0.15);
+  background: rgba(255,91,31,0.1);
+  border: 1px solid rgba(255,91,31,0.15);
   border-radius: var(--radius-sm);
   padding: 0.1em 0.4em;
-  color: #a78bfa;
+  color: #b83a08;
   font-size: 0.85em;
 }
 
 /* Syntax highlight colours */
-.tok-tag    { color: #7c6fff; }
-.tok-attr   { color: #4eecc8; }
+.tok-tag    { color: #b83a08; }
+.tok-attr   { color: #b83a08; }
 .tok-str    { color: #86efac; }
 .tok-kw     { color: #f472b6; }
-.tok-cmt    { color: rgba(232,232,240,0.3); font-style: italic; }
+.tok-cmt    { color: rgba(18,18,20,0.3); font-style: italic; }
 .tok-val    { color: #fbbf24; }
-.tok-obj    { color: #e8e8f0; }
-.tok-op     { color: rgba(232,232,240,0.4); }
+.tok-obj    { color: #121214; }
+.tok-op     { color: rgba(18,18,20,0.4); }
 
 /* Callout / tip box */
 .callout {
-  background: rgba(124,111,255,0.06);
-  border: 1px solid rgba(124,111,255,0.18);
+  background: rgba(255,91,31,0.06);
+  border: 1px solid rgba(255,91,31,0.18);
   border-left: 3px solid var(--color-primary);
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
@@ -394,8 +390,8 @@ body::before {
 .cta-block {
   margin-top: var(--space-12);
   padding: var(--space-8) var(--space-8);
-  background: linear-gradient(135deg, rgba(22,22,26,0.9) 0%, rgba(16,16,20,0.95) 100%);
-  border: 1px solid rgba(124,111,255,0.2);
+  background: linear-gradient(135deg, rgba(251,249,244,0.9) 0%, rgba(251,249,244,0.95) 100%);
+  border: 1px solid rgba(255,91,31,0.2);
   border-radius: var(--radius-2xl);
   position: relative;
   overflow: hidden;
@@ -414,7 +410,7 @@ body::before {
   position: absolute;
   top: 0; right: 0;
   width: 300px; height: 300px;
-  background: radial-gradient(circle, rgba(124,111,255,0.06) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255,91,31,0.06) 0%, transparent 70%);
   pointer-events: none;
 }
 .cta-eyebrow {
@@ -452,18 +448,18 @@ body::before {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
   background: var(--color-primary);
-  color: #fff;
+  color: #121214;
   font-weight: 600;
   font-size: var(--text-sm);
   border-radius: var(--radius-full);
   letter-spacing: 0.01em;
   transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-  box-shadow: 0 0 24px rgba(124,111,255,0.3);
+  box-shadow: 0 0 24px rgba(255,91,31,0.3);
 }
 .cta-btn-primary:hover {
   opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 4px 24px rgba(124,111,255,0.45);
+  box-shadow: 0 4px 24px rgba(255,91,31,0.45);
 }
 .cta-btn-secondary {
   display: inline-flex;
@@ -480,7 +476,7 @@ body::before {
 }
 .cta-btn-secondary:hover {
   color: var(--color-text);
-  border-color: rgba(255,255,255,0.15);
+  border-color: rgba(18,18,20,0.15);
 }
 
 /* ============================
@@ -543,8 +539,14 @@ body::before {
   .cta-block { padding: var(--space-6); }
 }
 </style>
+<link rel="stylesheet" href="../assets/pages.css?v=1">
 </head>
 <body>
+<nav class="site-nav" aria-label="Site"><div class="site-nav-inner">
+  <a class="brand" href="../"><img src="../assets/Taras-Polishchuk-128.webp" alt="" width="32" height="32">Taras Polishchuk</a>
+  <a class="l" href="../#work">Work</a><a class="l" href="../blog/">Blog</a>
+  <a class="cta" href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener">Book a call</a>
+</div></nav>
 <div class="page-wrapper">
 
   <!-- Back nav -->
