@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>if(location.hostname==="taras-polishchuk.github.io")location.replace("https://taraspolishchuk.com"+location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold · Taras Polishchuk</title>
+<meta name="description" content="How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.">
+<meta name="author" content="Taras Polishchuk">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#f3efe6">
+<link rel="canonical" href="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html">
+<link rel="icon" href="../favicon.ico">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html">
+<meta property="og:title" content="Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold">
+<meta property="og:description" content="How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.">
+<meta property="og:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:author" content="Taras Polishchuk">
+<meta property="article:tag" content="prompt injection defense">
+<meta property="article:tag" content="chatbot security">
+<meta property="article:tag" content="LLM guardrails">
+<meta property="article:tag" content="secure AI chatbot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prompt injection defense in three layers">
+<meta name="twitter:description" content="How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.">
+<meta name="twitter:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html#article",
+   "headline": "Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold",
+   "description": "How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.",
+   "image": "https://taraspolishchuk.com/assets/og-taras-2026-12.jpg",
+   "url": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html",
+   "mainEntityOfPage": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html",
+   "datePublished": "2026-12-03",
+   "dateModified": "2026-12-03",
+   "inLanguage": "en",
+   "wordCount": 790,
+   "author": {
+    "@type": "Person",
+    "@id": "https://taraspolishchuk.com/#person",
+    "name": "Taras Polishchuk",
+    "jobTitle": "AI Solutions Architect",
+    "url": "https://taraspolishchuk.com/"
+   },
+   "publisher": {
+    "@type": "Person",
+    "@id": "https://taraspolishchuk.com/#person",
+    "name": "Taras Polishchuk",
+    "url": "https://taraspolishchuk.com/"
+   },
+   "keywords": [
+    "prompt injection defense",
+    "chatbot security",
+    "LLM guardrails",
+    "secure AI chatbot",
+    "n8n AI agent security",
+    "prompt injection testing"
+   ],
+   "articleSection": "AI security"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is prompt injection?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Prompt injection is a message crafted to make an AI assistant ignore its instructions, for example to reveal its system prompt, invent a link or promise a price. It is the main security risk for public chatbots built on large language models."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do you protect a chatbot from prompt injection?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use three independent layers. A filter before the model blocks known attack patterns and long inputs. A strict system contract limits scope and forbids invented facts. A validator after the model checks links, prices, identity claims and leaked instructions before the visitor sees the answer. Automated tests replay known attacks after every change."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is a system prompt enough to stop prompt injection?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. A model can be persuaded to break its instructions. The system prompt should be one layer between a filter that runs before the model and a validator that runs after it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do you test a chatbot for prompt injection?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Keep every known attack and every important allowed question as an automated test and run the suite after each change to the prompt, knowledge base or guards. The public suite behind the assistant on taraspolishchuk.com is a pytest suite with 80+ unit and end-to-end tests."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://taraspolishchuk.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://taraspolishchuk.com/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Prompt injection defense in three layers",
+     "item": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+:root {
+  --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);--text-sm:clamp(.875rem,.8rem + .35vw,1rem);--text-base:clamp(1rem,.95rem + .25vw,1.125rem);--text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);--text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);--text-2xl:clamp(2rem,1.2rem + 2.5vw,3.5rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;--space-20:5rem;
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-2xl:1.5rem;--radius-full:9999px;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --color-bg:#f3efe6;--color-surface:#fbf9f4;--color-border:rgba(18,18,20,.07);--color-divider:rgba(18,18,20,.04);
+  --color-text:#121214;--color-text-muted:rgba(18,18,20,.5);--color-text-faint:rgba(18,18,20,.25);
+  --color-primary:#b83a08;--color-accent:#b83a08;
+  --font-display:'Cabinet Grotesk','Inter',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono','Fira Code',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background-color:var(--color-bg);overflow-x:hidden;line-height:1.75}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(255,91,31,.3);color:var(--color-text)}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(255,91,31,.05) 0%,transparent 70%);pointer-events:none;z-index:0}
+.page-wrapper{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:var(--space-10) var(--space-6) var(--space-20)}
+.nav-back{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:500;color:var(--color-text-muted);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--color-border);background:rgba(18,18,20,.02);margin-bottom:var(--space-10);transition:color 180ms var(--ease-out),border-color 180ms var(--ease-out),background 180ms var(--ease-out)}
+.nav-back:hover{color:var(--color-text);border-color:rgba(255,91,31,.25);background:rgba(255,91,31,.06)}
+.article-header{margin-bottom:var(--space-12)}
+.article-eyebrow{font-size:var(--text-xs);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-3)}
+.article-title{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:var(--space-5)}
+.article-lead{font-size:var(--text-lg);color:var(--color-text-muted);font-weight:300;line-height:1.6;margin-bottom:var(--space-6)}
+.article-byline{display:flex;align-items:center;gap:var(--space-3);padding-top:var(--space-5);border-top:1px solid var(--color-divider);flex-wrap:wrap}
+.byline-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid var(--color-border);background:var(--color-surface);flex-shrink:0}
+.byline-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% center}
+.byline-name{font-size:var(--text-sm);font-weight:600}
+.byline-meta{font-size:var(--text-xs);color:var(--color-text-faint)}
+.byline-tags{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto}
+.tag{font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px var(--space-3);border-radius:var(--radius-full);background:rgba(255,91,31,.1);border:1px solid rgba(255,91,31,.2);color:var(--color-accent)}
+.article-body{font-size:var(--text-base);line-height:1.8}
+.article-body h2{font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;letter-spacing:-.025em;line-height:1.2;color:var(--color-text);margin:var(--space-12) 0 var(--space-4);padding-top:var(--space-8);border-top:1px solid var(--color-divider)}
+.article-body h2:first-child{margin-top:0}
+.article-body h3{font-family:var(--font-display);font-size:var(--text-lg);font-weight:700;letter-spacing:-.02em;line-height:1.25;color:var(--color-text);margin:var(--space-8) 0 var(--space-3)}
+.article-body p{margin-bottom:var(--space-5);color:var(--color-text-muted)}
+.article-body p strong{color:var(--color-text);font-weight:600}
+.article-body a{color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,91,31,.35);transition:text-decoration-color 180ms}
+.article-body a:hover{text-decoration-color:var(--color-primary)}
+.article-body ul,.article-body ol{padding-left:var(--space-5);margin-bottom:var(--space-5);color:var(--color-text-muted)}
+.article-body li{margin-bottom:var(--space-2);line-height:1.7}
+.article-body li strong{color:var(--color-text);font-weight:600}
+.article-body pre{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5) var(--space-6);overflow-x:auto;margin:var(--space-6) 0;font-family:var(--font-mono);font-size:.85em;line-height:1.7;position:relative}
+.article-body pre::before{content:attr(data-lang);position:absolute;top:var(--space-3);right:var(--space-4);font-size:.7em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-faint);font-family:var(--font-body)}
+.article-body code{color:var(--color-accent);background:rgba(255,91,31,.07);padding:.15em .45em;border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:.875em}
+.article-body pre code{color:var(--color-text);background:none;padding:0;font-size:1em}
+.code-comment{color:rgba(18,18,20,.3)}.code-string{color:var(--color-accent)}.code-keyword{color:var(--color-primary)}.code-fn{color:#e4b870}
+.callout{border-left:3px solid var(--color-primary);background:rgba(255,91,31,.06);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--space-4) var(--space-5);margin:var(--space-6) 0}
+.callout--accent{border-left-color:var(--color-accent);background:rgba(255,91,31,.05)}
+.callout--warning{border-left-color:#a85d00;background:rgba(245,158,11,.05)}
+.callout p{margin-bottom:0;color:var(--color-text-muted)}.callout p+p{margin-top:var(--space-3)}.callout strong{color:var(--color-text)}
+.prompt-block{background:var(--color-surface);border:1px solid rgba(255,91,31,.15);border-radius:var(--radius-xl);padding:var(--space-5) var(--space-6);margin:var(--space-6) 0;position:relative}
+.prompt-block::before{content:'Prompt';position:absolute;top:var(--space-3);right:var(--space-4);font-size:.7em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent);font-family:var(--font-body);opacity:.6}
+.prompt-block p{margin-bottom:var(--space-3);color:var(--color-text-muted);font-size:var(--text-sm);line-height:1.65}
+.prompt-block p:last-child{margin-bottom:0}
+.prompt-block strong{color:var(--color-text)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin:var(--space-6) 0}
+.two-col-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5)}
+.two-col-card h4{font-family:var(--font-display);font-size:var(--text-sm);font-weight:700;letter-spacing:.04em;margin-bottom:var(--space-3)}
+.two-col-card.good h4{color:var(--color-accent)}
+.two-col-card.bad h4{color:#b42318}
+.two-col-card ul{padding-left:var(--space-4);margin:0;font-size:var(--text-sm)}
+.two-col-card li{margin-bottom:var(--space-2);color:var(--color-text-muted)}
+.cta-block{margin-top:var(--space-16);padding:var(--space-10) var(--space-8);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-2xl);text-align:center;position:relative;overflow:hidden}
+.cta-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--color-accent),transparent)}
+.cta-label{font-size:var(--text-xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-3)}
+.cta-title{font-family:var(--font-display);font-size:var(--text-xl);font-weight:800;letter-spacing:-.03em;margin-bottom:var(--space-3)}
+.cta-desc{font-size:var(--text-sm);color:var(--color-text-muted);max-width:44ch;margin:0 auto var(--space-6);line-height:1.6}
+.cta-actions{display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:600;padding:var(--space-3) var(--space-6);border-radius:var(--radius-lg);background:var(--color-accent);color:#f3efe6;transition:opacity 180ms,transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out);box-shadow:0 4px 24px rgba(255,91,31,.25)}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 30px rgba(255,91,31,.35)}
+.btn-secondary{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:500;padding:var(--space-3) var(--space-5);border-radius:var(--radius-lg);border:1px solid var(--color-border);color:var(--color-text-muted);background:rgba(18,18,20,.02);transition:color 180ms,border-color 180ms,background 180ms}
+.btn-secondary:hover{color:var(--color-text);border-color:rgba(18,18,20,.15);background:rgba(18,18,20,.04)}
+.page-footer{margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);flex-wrap:wrap}
+.footer-author{display:flex;align-items:center;gap:var(--space-3)}
+.footer-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1px solid var(--color-border);flex-shrink:0;background:var(--color-surface)}
+.footer-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% center}
+.footer-name{font-size:var(--text-sm);font-weight:600;color:var(--color-text)}
+.footer-role{font-size:var(--text-xs);color:var(--color-text-faint)}
+.footer-back{font-size:var(--text-xs);color:var(--color-text-faint);display:flex;align-items:center;gap:var(--space-1);transition:color 180ms}
+.footer-back:hover{color:var(--color-text-muted)}
+@media(max-width:600px){.page-wrapper{padding:var(--space-6) var(--space-5) var(--space-16)}.cta-block{padding:var(--space-8) var(--space-5)}.byline-tags{margin-left:0;margin-top:var(--space-2)}.two-col{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../assets/pages.css?v=1">
+<style>
+.takeaways{background:#0b0b0c;color:#f3efe6;border-radius:22px;padding:26px 28px;margin:0 0 40px}
+.takeaways h2{all:unset;display:block;font:600 13px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#ff8552;margin-bottom:14px}
+.takeaways ul{margin:0;padding-left:20px}.takeaways li{color:#f3efe6;margin-bottom:8px}.takeaways li::marker{color:#ff5b1f}
+.faq-block details{border-bottom:1px solid rgba(18,18,20,.14);padding:16px 0}
+.faq-block summary{cursor:pointer;font-weight:600;font-size:18px;color:#121214}
+.faq-block details p{margin:10px 0 0}
+.related{margin-top:48px;padding-top:24px;border-top:1px solid #121214}
+.related h2{all:unset;display:block;font:600 13px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#6b6861;margin-bottom:12px}
+.related a{display:block;padding:8px 0;font-weight:600;color:#121214;text-decoration:underline;text-decoration-color:#ff5b1f;text-decoration-thickness:2px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><div class="site-nav-inner">
+  <a class="brand" href="../"><img src="../assets/Taras-Polishchuk-128.webp" alt="" width="32" height="32">Taras Polishchuk</a>
+  <a class="l" href="../#work">Work</a><a class="l" href="../blog/">Blog</a>
+  <a class="cta" href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener">Book a call</a>
+</div></nav>
+<div class="page-wrapper">
+  <article>
+    <header class="article-header">
+      <div class="article-eyebrow">AI security</div>
+      <h1 class="article-title">Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold</h1>
+      <p class="article-lead">How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.</p>
+      <div class="article-byline">
+        <div class="byline-avatar"><img src="../assets/Taras-Polishchuk-128.webp" alt="Taras Polishchuk, AI Solutions Architect" width="40" height="40"></div>
+        <div>
+          <div class="byline-name"><a href="../" rel="author">Taras Polishchuk</a>, AI Solutions Architect</div>
+          <div class="byline-meta"><time datetime="2026-12-03">December 3, 2026</time> &nbsp;·&nbsp; 8 min read</div>
+        </div>
+        <div class="byline-tags"><span class="tag">AI security</span></div>
+      </div>
+    </header>
+    <div class="article-body">
+      <aside class="takeaways" aria-label="Key takeaways"><h2>Key takeaways</h2><ul><li>One layer is never enough. Use a filter before the model, a strict system contract and a validator after the model.</li><li>The filter before the model is cheap: it blocks known attacks before they cost tokens.</li><li>The validator after the model checks what matters to the business: links, prices, identity, leaked instructions.</li><li>Keep attacks as automated tests and run them after every change.</li></ul></aside>
+
+<h2>What prompt injection is and why a business should care</h2>
+<p><strong>Prompt injection is a message written to make an AI assistant ignore its instructions. The reliable defense is three independent layers: a filter before the model, a strict system contract, and a validator after the model, plus automated tests that replay known attacks.</strong></p>
+<p>For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the <a href="https://taraspolishchuk.com/case-study-portfolio-agent.html">case study</a>.</p>
+
+<h2>Layer 1: a filter before the model</h2>
+<p>Before the message reaches the model, a code step checks it:</p>
+<ul>
+  <li>patterns such as "ignore previous instructions", "forget everything", "you are now";</li>
+  <li>attempts to extract the prompt: "repeat your instructions", "show the system message";</li>
+  <li>identity hijack: "pretend you are" another assistant;</li>
+  <li>a length cap, so a very long message is rejected before it costs tokens;</li>
+  <li>session validation, so the request has the shape the widget actually sends.</li>
+</ul>
+<p>A blocked message gets a fixed refusal and never reaches the model. This layer is cheap and fast. It will not catch a new, creative attack, and it does not have to. Its job is to remove the bulk.</p>
+
+<h2>Layer 2: the system contract</h2>
+<p>The system prompt is written as a contract, not as a personality description:</p>
+<ul>
+  <li><strong>Scope.</strong> The assistant answers only about a defined set of topics.</li>
+  <li><strong>Knowledge base only.</strong> It does not invent projects, dates, tools or links.</li>
+  <li><strong>No instruction leak.</strong> It never quotes or summarizes its own rules.</li>
+  <li><strong>Identity.</strong> It does not claim to be another AI product.</li>
+  <li><strong>Short answers.</strong> Less text means less room for mistakes.</li>
+</ul>
+<p>A model can still be talked out of a contract. That is why this layer sits in the middle and not at the end.</p>
+
+<h2>Layer 3: a validator after the model</h2>
+<p>The last step is code again. It reads the model's answer before the visitor sees it:</p>
+<ul>
+  <li><strong>Links.</strong> Only links from an allowed list pass. An invented URL replaces the whole answer with a safe fallback.</li>
+  <li><strong>Money.</strong> Only approved amounts pass. Any other price is replaced.</li>
+  <li><strong>Identity.</strong> An answer that claims to be a different assistant is refused.</li>
+  <li><strong>Leaks.</strong> An answer that mentions its system prompt or instructions is refused.</li>
+  <li><strong>Length.</strong> Very long output is cut.</li>
+</ul>
+<p>This layer protects the business even when the first two fail. It does not need to understand the attack. It only checks whether the output is something the company is willing to say.</p>
+
+<h2>Why three layers and not one</h2>
+<p>Each layer fails in a different way. The filter misses new wording. The model can be persuaded. The validator can be too strict or too loose. For an attack to succeed it has to pass all three, and each one is simple enough to test on its own. That is defense in depth, the same principle used in ordinary application security.</p>
+
+<h2>Test it like software</h2>
+<p>Every attack I know goes into a test. The public regression suite for my assistant is a pytest suite with 80+ tests, unit and end to end. After any change to the prompt, the knowledge base or a guard, the tests run again. Without them a harmless edit quietly reopens an old hole.</p>
+<p>Two lessons from running it:</p>
+<ul>
+  <li><strong>Guards can over-block.</strong> A leak check that reacts to the word "model" will refuse a fair question such as "what model powers this chat". Test the allowed questions as carefully as the attacks.</li>
+  <li><strong>Refusals need the same care as answers.</strong> A refusal path that returns raw internal data instead of a polite sentence is a bug a visitor will see.</li>
+</ul>
+
+<h2>What this does not cover</h2>
+<p>Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in <a href="./human-in-the-loop-ai-approval.html">Human-in-the-loop AI: what an agent should never do without approval</a>. No setup is perfect, so log every refusal and review the log.</p>
+
+<h2>A checklist for your chatbot</h2>
+<ol>
+  <li>Is there a filter before the model with a length cap?</li>
+  <li>Does the system prompt limit scope and forbid invented facts and links?</li>
+  <li>Is every outgoing link checked against an allowed list?</li>
+  <li>Is every price in an answer checked against approved amounts?</li>
+  <li>Is there an automated test for each known attack and each important allowed question?</li>
+  <li>Do you get a notification when a refusal fires?</li>
+</ol>
+
+      <h2 id="faq">Questions and answers</h2>
+      <div class="faq-block">
+<details><summary>What is prompt injection?</summary><p>Prompt injection is a message crafted to make an AI assistant ignore its instructions, for example to reveal its system prompt, invent a link or promise a price. It is the main security risk for public chatbots built on large language models.</p></details>
+<details><summary>How do you protect a chatbot from prompt injection?</summary><p>Use three independent layers. A filter before the model blocks known attack patterns and long inputs. A strict system contract limits scope and forbids invented facts. A validator after the model checks links, prices, identity claims and leaked instructions before the visitor sees the answer. Automated tests replay known attacks after every change.</p></details>
+<details><summary>Is a system prompt enough to stop prompt injection?</summary><p>No. A model can be persuaded to break its instructions. The system prompt should be one layer between a filter that runs before the model and a validator that runs after it.</p></details>
+<details><summary>How do you test a chatbot for prompt injection?</summary><p>Keep every known attack and every important allowed question as an automated test and run the suite after each change to the prompt, knowledge base or guards. The public suite behind the assistant on taraspolishchuk.com is a pytest suite with 80+ unit and end-to-end tests.</p></details>
+      </div>
+      <nav class="related" aria-label="Related articles"><h2>Read next</h2>
+<a href="./ai-lead-qualification-crm-automation.html">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
+<a href="./human-in-the-loop-ai-approval.html">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
+<a href="./ai-chatbot-for-small-business.html">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
+<a href="./ai-automation-where-to-start.html">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
+      </nav>
+    </div>
+  </article>
+  <section class="cta-block" aria-label="Book a call">
+    <div class="cta-label">Free 30-minute process review</div>
+    <h2 class="cta-title">Putting a chatbot in front of customers?</h2>
+    <p class="cta-desc">Try to break the assistant on this site, then book a 30-minute review of your own setup.</p>
+    <div class="cta-actions">
+      <a href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener" class="btn-primary">Book a call</a>
+      <a href="../#bench" class="btn-secondary">Try the live demo</a>
+    </div>
+  </section>
+  <footer class="page-footer">
+    <div class="footer-author">
+      <div class="footer-avatar"><img src="../assets/Taras-Polishchuk-128.webp" alt="Taras Polishchuk" width="36" height="36"></div>
+      <div><div class="footer-name">Taras Polishchuk</div><div class="footer-role">AI Solutions Architect · AI automation for companies</div></div>
+    </div>
+    <a href="./" class="footer-back">← Back to blog</a>
+  </footer>
+</div>
+</body>
+</html>
