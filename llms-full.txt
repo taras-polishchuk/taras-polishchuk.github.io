@@ -1,0 +1,563 @@
+# Taras Polishchuk: full article text
+
+> Source: https://taraspolishchuk.com/ . Author: Taras Polishchuk, AI Solutions Architect. Summary and facts: https://taraspolishchuk.com/llms.txt
+
+
+---
+
+# Where to Start with AI Automation: Pick the First Process and Count the Payback
+
+URL: https://taraspolishchuk.com/blog/ai-automation-where-to-start.html
+Published: 2026-12-17
+Author: Taras Polishchuk
+
+Key takeaways:
+- Pick a process that is frequent, repetitive, text-based and easy to check. Lead intake and support questions usually win.
+- Count the payback with four numbers: volume, minutes per item, share handled automatically, seconds per approval.
+- Use n8n when the job is connecting systems. Write custom code when the logic is the product.
+- Ship a small pilot to production in weeks, then expand what proves itself.
+
+## The short answer
+
+Start AI automation with one process that happens often, follows a pattern, runs on text and is easy to check. Count the hours it returns with simple arithmetic, ship a small pilot to production, and expand only what proves itself.
+
+I use this order with every client. As AI Solutions Architect for a German B2B company I designed and deployed a full automation stack in about 3 months, and it was built this way: one working piece at a time, not one big launch.
+
+## Four signs of a good first process
+
+- Frequent. It happens many times a week. Automating a monthly task returns almost nothing.
+
+- Repetitive. Most cases look alike. The unusual ones can stay with a person.
+
+- Text in, text or records out. Reading a message and filling a record is where language models are reliable.
+
+- Easy to check. A person can see in seconds whether the result is right.
+
+Processes that usually pass all four:
+
+- sorting incoming requests and filling the CRM;
+
+- answering repeated customer questions outside working hours;
+
+- preparing documents from existing data, such as test plans, reports and onboarding steps;
+
+- moving data between systems that do not talk to each other.
+
+A weak first choice is anything where a mistake is expensive and hard to notice: pricing, legal text, payments.
+
+## Count the payback with four numbers
+
+You do not need a model of the business. You need four numbers from your own team:
+
+- items per week (leads, tickets, requests);
+
+- minutes a person spends on one item by hand;
+
+- the share the system can handle on its own;
+
+- seconds a person spends approving one result.
+
+An example with round numbers. This is arithmetic, not a forecast:
+
+| Step | Calculation | Result |
+
+
+| Hours by hand | 40 leads x 12 minutes | 8 hours a week |
+
+| Handled by the system | 60% of 40 | 24 leads |
+
+| Time returned | 24 x 12 minutes | 4.8 hours a week |
+
+| Approval time | 24 x 20 seconds | 8 minutes a week |
+
+| Net | 4.8 hours minus 8 minutes | about 4.7 hours a week |
+
+
+
+Multiply the net hours by the cost of a working hour and you have a weekly figure to compare with the cost of building and running the system. You can put your own numbers into the calculator on my site (https://taraspolishchuk.com/#calc). It only multiplies them.
+
+Two honest notes. First, the share handled automatically is a guess until a pilot measures it. Second, the larger gain is often not hours but speed: a request answered in a minute at night instead of the next morning.
+
+## n8n or custom code
+
+Most first automations are integration work: take data from one system, pass it through a model with rules around it, write it to another system, notify a person. For that I use n8n. It is a workflow tool with ready connectors, it can be self-hosted, and a non-developer can read the diagram.
+
+| Use n8n when | Write custom code when |
+
+
+| The job is connecting existing systems | The logic itself is the product |
+
+| The team wants to see and adjust the flow | You need strict typing, tests and versioned releases for complex logic |
+
+| Volume is moderate | Volume or latency demands a dedicated service |
+
+| You need a working pilot in weeks | Several agents share memory and state |
+
+
+
+The two mix well. In practice n8n often handles triggers and connectors while Python or TypeScript services do the heavy logic behind an API. My own stack is n8n, Python with FastAPI, and TypeScript, deployed with Docker, self-hosted or in the cloud.
+
+## Run a pilot in production
+
+A demo on test data proves little. A pilot runs on real requests with limits:
+
+- Shadow mode. The system processes real items but changes nothing. Compare its output with what people did.
+
+- Drafts with approval. The system prepares, a person approves. See Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html).
+
+- Narrow autonomy. The classes of work that were approved without edits for weeks run on their own.
+
+Measure the share handled, the edits people made and the time per approval. Those numbers replace the guesses in your calculation.
+
+## What to expect from results
+
+Results depend on the process, so I only quote ones from systems in use. A QA copilot I built for a QA team handles about 70% of task testing: it reads tickets, checks designs, writes test documentation and builds release test plans from code diffs. An assistant for an Instagram shop answers 200 to 300 customers a month outside working hours. Neither replaced people. Both took the repetitive part.
+
+## Common mistakes
+
+- Starting with the hardest process. Pick the boring, frequent one first.
+
+- No owner. Someone on your side must own the rules and the knowledge base.
+
+- No measurement. Without a baseline you cannot tell whether it worked.
+
+- Trusting the model with decisions. Let it read and draft. Keep rules in code and decisions with people.
+
+- Automating a broken process. Fix the process first, then automate it.
+
+## Next step
+
+Write down the four numbers for one process. If the net figure is worth a conversation, a 30-minute call is enough to check it. A written scope and a fixed quote follow, and the work starts with a small pilot. For a concrete example of a first process, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html).
+
+## Questions and answers
+
+Q: Which business process should be automated with AI first?
+A: A process that is frequent, repetitive, based on text and easy to check. Sorting incoming requests into a CRM and answering repeated customer questions outside working hours are the most common first choices. Avoid starting with pricing, legal text or payments.
+
+Q: How do you calculate the ROI of AI automation?
+A: Use four numbers: items per week, minutes per item by hand, the share the system handles on its own, and seconds per approval. For example, 40 leads a week at 12 minutes each is 8 hours. If the system handles 60%, it returns 4.8 hours, minus 8 minutes of approvals, about 4.7 hours a week. Multiply by the cost of a working hour.
+
+Q: Should I use n8n or custom code for AI automation?
+A: Use n8n when the job is connecting existing systems and you want a working pilot in weeks with a flow the team can read. Write custom code when the logic itself is the product, when you need strict tests and releases, or when volume and latency require a dedicated service. Many systems combine both.
+
+Q: How long does it take to launch AI automation?
+A: A first pilot on one process can go live within weeks. As a reference point, Taras Polishchuk designed and deployed a full AI automation stack for a German B2B company in about 3 months, built one working piece at a time.
+
+---
+
+# AI Chatbot for a Small Business: What It Takes to Answer Customers at Night
+
+URL: https://taraspolishchuk.com/blog/ai-chatbot-for-small-business.html
+Published: 2026-12-10
+Author: Taras Polishchuk
+
+Key takeaways:
+- A useful shop chatbot answers the same twenty questions correctly, at any hour, and hands the rest to a person.
+- The knowledge base decides the quality. The model matters less than what you give it to read.
+- Set hard limits: no invented prices, no promises, no topics outside the business.
+- Plan for the handoff and for monitoring from day one.
+
+## What a chatbot can realistically do for a small business
+
+An AI chatbot for a small business answers repeated customer questions on Instagram, Telegram or a website at any hour, using a knowledge base you control, and passes everything else to a person. It does not replace the owner. It covers the evenings, nights and busy hours when nobody answers and the customer goes to a competitor.
+
+One of the bots I built is an assistant for an Instagram shop. It answers 200 to 300 customers a month outside working hours. I have also built Telegram and voice-enabled assistants for other small businesses. The pattern below is what those projects have in common.
+
+## Step 1: collect the real questions
+
+Do not start with the technology. Export the last few hundred conversations and group them. In a small shop most messages fall into a short list: price, availability, sizes, delivery, payment, returns, working hours, "where is my order". That list is the scope of the first version.
+
+Anything outside the list goes to a person. A narrow bot that is right is worth more than a broad bot that guesses.
+
+## Step 2: write the knowledge base
+
+The knowledge base is a plain document of questions and answers in the owner's words: delivery terms, return rules, how to choose a size, what to do if an item arrives damaged. The bot answers only from it.
+
+- Keep one fact in one place. Two different delivery prices in two paragraphs will produce two different answers.
+
+- Write what the bot should do when it does not know: say so and offer a person.
+
+- Update it when the business changes. A stale knowledge base is the most common reason a good bot starts giving wrong answers.
+
+## Step 3: set the limits
+
+A public bot needs rules it cannot be talked out of:
+
+- it names only prices that are in the knowledge base;
+
+- it does not promise discounts, dates or exceptions;
+
+- it shares only links from an approved list;
+
+- it stays on the topic of the business.
+
+These limits are enforced by code around the model, not only by the prompt. The method is described in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html).
+
+## Step 4: design the handoff
+
+The moment the bot passes a conversation to a person matters most. A good handoff:
+
+- happens when the customer asks for a person, is upset, or asks something outside the scope;
+
+- tells the customer honestly when a person will answer;
+
+- sends the owner a short summary, so nobody rereads the whole chat;
+
+- flags a customer who is ready to buy, so that message is seen first.
+
+A messenger notification works well here: the question, the bot's answer and a marker for hot leads in one message.
+
+## Step 5: pick the channel and the tools
+
+The channel is where your customers already write. For many small shops that is Instagram direct messages. For services it is often Telegram or a website widget. Voice works for bookings and for businesses where customers prefer to call.
+
+I usually assemble these bots in n8n: the channel connects on one side, the model and the knowledge base sit in the middle, guards run before and after the model, and notifications go to the owner. For when that is the right choice, see Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+
+## Step 6: watch it after launch
+
+The first weeks show what the knowledge base is missing. Read the conversations where the bot said it did not know, and the ones where a customer asked for a person. Each is either a new entry for the knowledge base or a case that should stay with a human. After that, a weekly look is enough.
+
+## What it does not do
+
+- It does not close complex sales or handle complaints. Those go to a person.
+
+- It does not know anything you did not write down.
+
+- It does not fix a slow process behind it. If orders ship late, a fast answer about late orders is still bad news.
+
+## How long it takes
+
+The work is mostly preparation: collecting questions, writing the knowledge base and agreeing on the limits and the handoff. I start every project with a 30-minute call, then a written scope with a fixed quote, then a small pilot on one channel that goes live first. What proves itself gets expanded.
+
+## Questions and answers
+
+Q: Can an AI chatbot answer customers on Instagram?
+A: Yes. An AI assistant can answer direct messages for a shop using a knowledge base of the business's own answers. One such assistant built by Taras Polishchuk answers 200 to 300 customers a month outside working hours for an Instagram shop.
+
+Q: What does a small business need before launching a chatbot?
+A: A list of the questions customers actually ask, a written knowledge base with the answers, clear limits on prices, promises and links, a handoff rule for passing a conversation to a person, and someone who reviews the conversations after launch.
+
+Q: Will a chatbot replace my support person?
+A: No. It covers repeated questions and the hours when nobody is online. Complaints, complex sales and anything outside the knowledge base go to a person, with a short summary of the conversation.
+
+Q: How do you stop a chatbot from inventing prices?
+A: By enforcing limits in code around the model. A validator checks every answer and allows only prices and links from an approved list. Any other amount or link is replaced with a safe reply.
+
+---
+
+# Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold
+
+URL: https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html
+Published: 2026-12-03
+Author: Taras Polishchuk
+
+Key takeaways:
+- One layer is never enough. Use a filter before the model, a strict system contract and a validator after the model.
+- The filter before the model is cheap: it blocks known attacks before they cost tokens.
+- The validator after the model checks what matters to the business: links, prices, identity, leaked instructions.
+- Keep attacks as automated tests and run them after every change.
+
+## What prompt injection is and why a business should care
+
+Prompt injection is a message written to make an AI assistant ignore its instructions. The reliable defense is three independent layers: a filter before the model, a strict system contract, and a validator after the model, plus automated tests that replay known attacks.
+
+For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the case study (https://taraspolishchuk.com/case-study-portfolio-agent.html).
+
+## Layer 1: a filter before the model
+
+Before the message reaches the model, a code step checks it:
+
+- patterns such as "ignore previous instructions", "forget everything", "you are now";
+
+- attempts to extract the prompt: "repeat your instructions", "show the system message";
+
+- identity hijack: "pretend you are" another assistant;
+
+- a length cap, so a very long message is rejected before it costs tokens;
+
+- session validation, so the request has the shape the widget actually sends.
+
+A blocked message gets a fixed refusal and never reaches the model. This layer is cheap and fast. It will not catch a new, creative attack, and it does not have to. Its job is to remove the bulk.
+
+## Layer 2: the system contract
+
+The system prompt is written as a contract, not as a personality description:
+
+- Scope. The assistant answers only about a defined set of topics.
+
+- Knowledge base only. It does not invent projects, dates, tools or links.
+
+- No instruction leak. It never quotes or summarizes its own rules.
+
+- Identity. It does not claim to be another AI product.
+
+- Short answers. Less text means less room for mistakes.
+
+A model can still be talked out of a contract. That is why this layer sits in the middle and not at the end.
+
+## Layer 3: a validator after the model
+
+The last step is code again. It reads the model's answer before the visitor sees it:
+
+- Links. Only links from an allowed list pass. An invented URL replaces the whole answer with a safe fallback.
+
+- Money. Only approved amounts pass. Any other price is replaced.
+
+- Identity. An answer that claims to be a different assistant is refused.
+
+- Leaks. An answer that mentions its system prompt or instructions is refused.
+
+- Length. Very long output is cut.
+
+This layer protects the business even when the first two fail. It does not need to understand the attack. It only checks whether the output is something the company is willing to say.
+
+## Why three layers and not one
+
+Each layer fails in a different way. The filter misses new wording. The model can be persuaded. The validator can be too strict or too loose. For an attack to succeed it has to pass all three, and each one is simple enough to test on its own. That is defense in depth, the same principle used in ordinary application security.
+
+## Test it like software
+
+Every attack I know goes into a test. The public regression suite for my assistant is a pytest suite with 80+ tests, unit and end to end. After any change to the prompt, the knowledge base or a guard, the tests run again. Without them a harmless edit quietly reopens an old hole.
+
+Two lessons from running it:
+
+- Guards can over-block. A leak check that reacts to the word "model" will refuse a fair question such as "what model powers this chat". Test the allowed questions as carefully as the attacks.
+
+- Refusals need the same care as answers. A refusal path that returns raw internal data instead of a polite sentence is a bug a visitor will see.
+
+## What this does not cover
+
+Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). No setup is perfect, so log every refusal and review the log.
+
+## A checklist for your chatbot
+
+- Is there a filter before the model with a length cap?
+
+- Does the system prompt limit scope and forbid invented facts and links?
+
+- Is every outgoing link checked against an allowed list?
+
+- Is every price in an answer checked against approved amounts?
+
+- Is there an automated test for each known attack and each important allowed question?
+
+- Do you get a notification when a refusal fires?
+
+## Questions and answers
+
+Q: What is prompt injection?
+A: Prompt injection is a message crafted to make an AI assistant ignore its instructions, for example to reveal its system prompt, invent a link or promise a price. It is the main security risk for public chatbots built on large language models.
+
+Q: How do you protect a chatbot from prompt injection?
+A: Use three independent layers. A filter before the model blocks known attack patterns and long inputs. A strict system contract limits scope and forbids invented facts. A validator after the model checks links, prices, identity claims and leaked instructions before the visitor sees the answer. Automated tests replay known attacks after every change.
+
+Q: Is a system prompt enough to stop prompt injection?
+A: No. A model can be persuaded to break its instructions. The system prompt should be one layer between a filter that runs before the model and a validator that runs after it.
+
+Q: How do you test a chatbot for prompt injection?
+A: Keep every known attack and every important allowed question as an automated test and run the suite after each change to the prompt, knowledge base or guards. The public suite behind the assistant on taraspolishchuk.com is a pytest suite with 80+ unit and end-to-end tests.
+
+---
+
+# Human-in-the-Loop AI: What an Agent Should Never Do Without Approval
+
+URL: https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html
+Published: 2026-11-26
+Author: Taras Polishchuk
+
+Key takeaways:
+- An AI agent can act alone when the action is internal, reversible and cheap to check.
+- It needs a person's approval when the action sends something outside, moves money or deletes data.
+- Approval must take seconds: one message with the draft, the reason and two buttons.
+- Count approval time honestly. It is part of the cost of automation.
+
+## The short rule
+
+Human-in-the-loop AI means the agent prepares the work and a person approves the steps that carry risk. An agent should never send a message to a customer, move money or delete data without a tap from a human. Everything else can run on its own.
+
+This is how I run automation for clients and for my own work. The rule sounds strict, but it removes the two fears that stop most companies from automating anything: "what if it writes something stupid to a client" and "what if it breaks something we cannot restore".
+
+## Three questions that sort every action
+
+For each action the agent can take, ask:
+
+- Does it leave the company? An email, a chat reply, a post, an invoice.
+
+- Does it move money or create an obligation? A payment, a refund, a price in a quote, a promised date.
+
+- Can it be undone? Deleting records, overwriting a document, changing access rights.
+
+If every answer is safe, the agent acts alone. If any answer is risky, the agent prepares the action and waits.
+
+| Action | Who decides |
+
+
+| Read a request and fill a CRM record | Agent alone |
+
+| Tag, score and route a lead | Agent alone |
+
+| Build a report or a test plan | Agent alone |
+
+| Draft a reply to a customer | Agent drafts, person approves |
+
+| Name a price or a deadline | Person |
+
+| Send a payment or a refund | Person |
+
+| Delete or bulk-edit data | Person |
+
+
+
+## Make the approval take seconds
+
+Approval fails when it is slow. If a manager has to open a dashboard, find the item and read a log, the queue grows and people start approving without reading. A good approval is one message where the person already is, usually a messenger:
+
+- what the agent wants to do, in one line;
+
+- the exact text or change, in full;
+
+- why: the score, the rule that fired, the source message;
+
+- two buttons: approve and reject.
+
+In my own agent environment approvals arrive in Telegram and on a dashboard where I can see what each agent is doing. A decision takes a few seconds, and the agent continues from that point.
+
+## Guards work before the human does
+
+A person should not be the only safety layer. Before a draft reaches the approver, code checks it. In the chat assistant on my site a filter runs after the model and replaces any reply that contains a link outside an allowed list or a money amount that is not approved. The person then reviews a draft that has already passed the mechanical checks, so their attention goes to tone and sense, not to hunting for a wrong link.
+
+The same idea applies to inputs. A filter in front of the model blocks obvious prompt injection, so most attacks never reach the stage where a human would have to notice them. I describe that design in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html).
+
+## Count the cost of approvals
+
+Approvals are not free. If the system drafts 24 replies a week and each approval takes 20 seconds, that is 8 minutes a week. Small, but it should be in the calculation, not hidden. In the calculator on my site approval time is subtracted from the saved hours for that reason.
+
+When the number of approvals grows, do not remove the approval. Reduce the volume: group similar items, auto-approve a narrow class that has been correct for weeks, or improve the rules so fewer drafts are needed.
+
+## When to loosen the rule
+
+Some actions can move from "person approves" to "agent alone" over time. The test is evidence, not confidence: a class of action was approved without edits for several weeks, it is reversible, and a mistake would be cheap. An order status reply is a typical case. A price never is.
+
+Write the decision down. A list of what the agent may do alone is a policy document. When something goes wrong, you want to point to the line that allowed it.
+
+## What this looks like in a real system
+
+The lead desk demo (https://taraspolishchuk.com/#bench) on my site ends with an approval stage for exactly this reason. You can switch the approval off and see the draft go out on its own. For a working description of the whole pipeline, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html).
+
+## Questions and answers
+
+Q: What does human-in-the-loop mean in AI automation?
+A: Human-in-the-loop means an AI agent prepares the work and a person approves the risky steps. The agent reads, sorts, fills records and drafts replies on its own. A human approves anything that is sent to a customer, moves money or deletes data.
+
+Q: Which actions should an AI agent never take alone?
+A: Sending messages outside the company, naming prices or deadlines, making payments or refunds, and deleting or bulk-editing data. These actions either cannot be undone or create an obligation for the business.
+
+Q: Do approvals cancel the time saved by automation?
+A: No, if the approval is designed well. One message with the draft, the reason and two buttons takes seconds. For example, 24 approvals a week at 20 seconds each is 8 minutes, which should be subtracted from the saved time in an honest calculation.
+
+---
+
+# AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM
+
+URL: https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html
+Published: 2026-11-19
+Author: Taras Polishchuk
+
+Key takeaways:
+- AI lead qualification is a pipeline, not one prompt: intake, guard, extract, validate, score, route, draft, approve.
+- The model only reads the message and fills fields. Scoring and routing are plain rules that anyone on the team can read.
+- A record with no contact details never reaches the CRM. Validation stops it before a salesperson sees it.
+- Nothing is sent to a customer without a person tapping approve.
+
+## What AI lead qualification is
+
+AI lead qualification is a pipeline that reads every incoming request, turns it into a structured record, scores it with visible rules and routes it to the right person, with a human approving anything that goes back to the customer. It replaces the first ten minutes a salesperson spends on each message: reading it, guessing what the person wants, copying details into the CRM and deciding who should answer.
+
+I build these systems for companies. For a German B2B company I designed and deployed a full AI automation stack in about 3 months, and CRM and lead automation was one part of it. This article describes the shape I use, without client details. You can try a working model of it in the lead desk demo (https://taraspolishchuk.com/#bench) on my site. The demo runs on plain rules in your browser, with no AI calls and no CRM writes, so you can see exactly what each stage does.
+
+## The eight stages
+
+- Intake. Normalize the text and cap its length. A message from a web form, Instagram, Telegram or email becomes one clean input.
+
+- Guard. A filter that runs before any model call. It catches spam and prompt injection such as "ignore all previous instructions".
+
+- Extract. The model reads the message and fills fields: what the person wants, budget, timeline, systems they use, contact details.
+
+- Validate. A schema check. If a required field is missing, for example there is no way to reach the person, the record stops here.
+
+- Score. Visible rules add points. No hidden model judgment.
+
+- Route. The score and the type of request decide who handles it: sales, support, an account manager, or nobody.
+
+- Draft guard. If the system drafts a reply, a second filter checks links and prices before anyone sees the draft.
+
+- Approval. A person taps approve or reject. Only then does the reply go out.
+
+The model is used in one place: stage three. Everything else is code that behaves the same way every time. That split is the main design decision. It keeps the cost low and makes the result explainable.
+
+## Scoring rules a manager can read
+
+A score is useful only if the sales lead trusts it. So the rules are listed next to the number. The demo on my site uses this set, out of 100:
+
+| Rule | Points |
+
+
+| Budget stated | 15 |
+
+| Budget at least 1,000 EUR or USD | 20 |
+
+| Timeline stated | 15 |
+
+| Contact given | 20 |
+
+| Systems named (one system 10, two or more 15) | up to 15 |
+
+| Enough detail (120 characters or more) | 10 |
+
+| Urgency signal | 5 |
+
+
+
+A score of 60 or more is a hot lead, 30 to 59 is warm, below 30 is low information.
+
+These numbers are an example, not a standard. In a real project the rules come from your sales team: what a good lead looked like in the last quarter, and what wasted time. The point is that the rules are written down and can be changed in a minute, without retraining anything.
+
+## What the CRM receives
+
+The CRM gets a structured record, not a pasted message: type of request, summary in one sentence, budget, timeline, named systems, contact, score, the route and the reasons for it. A hot lead creates a CRM card, pings the responsible person in Telegram and prepares a booking reply. A vague request gets a polite clarifying question as a draft. Spam and injection attempts are quarantined and nobody is disturbed.
+
+The record carries its own audit trail. When a manager asks why a lead was marked cold, the answer is in the record: no budget, no timeline, 40 characters of text.
+
+## What breaks without each safeguard
+
+- No guard: a message with hidden instructions reaches the model and can change its output.
+
+- No validation: records with no contact details land in the CRM and the team chases people it cannot reach.
+
+- No draft guard: a reply can contain an invented price or a link that does not exist.
+
+- No approval: the system speaks for your company on its own. One bad reply costs more than a month of saved time.
+
+In the demo you can switch each of these four off and watch what slips through. That is the fastest way to show a team why the safeguards are there.
+
+## Where a person still decides
+
+The system does the reading, the copying and the first draft. A person decides three things: whether the reply goes out, what the price is, and what to do with a request that does not fit any route. I keep those decisions with people on purpose. More on that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html).
+
+## How to start
+
+Start with one channel and one route. Take the channel with the most repetitive requests, run the pipeline in shadow mode for two weeks, and compare its records and routes with what your team did by hand. Fix the rules, then turn on drafts with approval. To estimate the time involved, use the calculator in Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+
+## Questions and answers
+
+Q: What is AI lead qualification?
+A: AI lead qualification is a pipeline that reads each incoming request, extracts the key facts into a structured record, scores it with visible rules and routes it to the right person. A human approves any reply before it is sent.
+
+Q: Does the AI decide which leads are good?
+A: No. In the design described here the model only extracts fields from the message. The score comes from written rules such as budget stated, timeline stated and contact given, so a sales manager can read and change them.
+
+Q: Can an AI agent update my CRM automatically?
+A: Yes. After a schema check the pipeline writes a structured record to the CRM: request type, summary, budget, timeline, contact, score and route. Records that fail validation, for example with no contact details, are stopped before they reach the CRM.
+
+Q: Is it safe to let AI reply to leads?
+A: It is safe when a person approves each outgoing reply and a filter checks links and prices in the draft. Fully automatic replies to new leads are a risk for reputation and are not part of this design.
