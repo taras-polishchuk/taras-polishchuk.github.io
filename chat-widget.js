@@ -394,7 +394,7 @@ const CSS = `
     #ai-assistant-root .ai-input-row { padding: 8px 10px 10px 14px; }
     #ai-assistant-root .ai-hint { font-size: 10px; }
     #ai-assistant-root .ai-fab { right: 16px; bottom: 16px; }
-    #ai-assistant-root .ai-fab-label { right: 84px; bottom: 30px; }
+    #ai-assistant-root .ai-fab-label { display:none; }
   }
   @media (prefers-reduced-motion: reduce) {
     #ai-assistant-root .ai-stage, #ai-assistant-root .ai-msg, #ai-assistant-root .ai-fab, #ai-assistant-root .ai-fab-label { transition: none; animation: none; }
@@ -1089,6 +1089,27 @@ Tell me what you want to automate, or ask about his projects and experience. To 
   }
 
   /* ---------- send ---------- */
+  function nbAttribution() {
+    try {
+      const touch = window.analytics?.getAttribution?.()?.lastTouch;
+      if (touch?.utm_source !== 'youtube' || touch.utm_campaign !== 'neuralbrief') return {};
+      const age = Date.now() - Date.parse(touch.last_seen_at);
+      if (!(age >= 0 && age < 7 * 86400000)) return {};
+      const code = touch.utm_content;
+      return { campaign: 'neuralbrief', placement: typeof code === 'string' && /^NB-[A-F0-9]{10}$/.test(code) ? code : 'profile' };
+    } catch { return {}; }
+  }
+
+  function recordChatResponse(source) {
+    if (!source.campaign) return;
+    try {
+      const key = 'nb-chat-response:' + source.placement;
+      if (window.sessionStorage.getItem(key)) return;
+      window.analytics.track('nb_chat_response', source);
+      window.sessionStorage.setItem(key, '1');
+    } catch { /* Analytics must never interrupt chat. */ }
+  }
+
   async function sendMessage(text) {
     text = (text || '').trim();
     if (!text || isBusy) return;
@@ -1162,10 +1183,11 @@ Tell me what you want to automate, or ask about his projects and experience. To 
     const timeoutId = setTimeout(() => controller.abort(), 60_000);
 
     try {
+      const source = nbAttribution();
       const res = await fetch(N8N_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatInput: text, sessionId: SESSION_ID }),
+        body: JSON.stringify({ chatInput: text, sessionId: SESSION_ID, ...source }),
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
@@ -1181,6 +1203,7 @@ Tell me what you want to automate, or ask about his projects and experience. To 
       }
 
       const data = await res.json();
+      if (typeof data?.output === 'string' && data.output.trim()) recordChatResponse(source);
       const reply = (data && (data.output || data.response || data.text)) || 'I have no answer for that right now.';
       addMessage('bot', reply);
       history.push({ role: 'bot', text: reply, ts: Date.now() });
