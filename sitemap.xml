@@ -118,18 +118,6 @@
   </url>
 
   <!-- External AI deployments referenced from portfolio -->
-  <url>
-    <loc>https://web-eta-liart-97.vercel.app/</loc>
-    <lastmod>2026-06-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://ai-job-application-assistant.vercel.app/</loc>
-    <lastmod>2026-06-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <url><loc>https://taraspolishchuk.com/nexus/</loc><lastmod>2026-09-18</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <!-- gen:start -->
