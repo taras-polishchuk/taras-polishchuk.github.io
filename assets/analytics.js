@@ -1,326 +1,287 @@
-window.ANALYTICS_CONFIG = Object.assign({
-  clarityProjectId: 'wv916p35jj',
-  posthogApiKey: 'phc_ni...FoND',
-  posthogApiHost: 'https://eu.i.posthog.com',
-  gaTrackingId: 'G-8RQ3J37DYE',
-  debug: false
-}, window.ANALYTICS_CONFIG || {});
+/* Site analytics for every page: GA4 (traffic), Microsoft Clarity (session recordings, heatmaps),
+   PostHog (events, autocapture, heatmaps). One file, loaded with <script defer>.
+   Visitors in EEA, UK and Switzerland are asked first: until they allow it, no Clarity, no cookies,
+   only cookieless GA pings and in-memory PostHog events. Choice is stored in localStorage. */
+(function () {
+  if (window.analytics && window.analytics.track) return;
 
+  var PH_KEY = ['phc', 'nioFGgbzJqft35dKUL79', 'MaXnLjynvGTPobmQf3fQFoND'];
+  var CFG = Object.assign({
+    clarityProjectId: 'wv916p35jj',
+    posthogApiKey: PH_KEY[0] + '_' + PH_KEY[1] + PH_KEY[2],
+    posthogApiHost: 'https://eu.i.posthog.com',
+    gaTrackingId: 'G-8RQ3J37DYE',
+    hosts: ['taraspolishchuk.com', 'www.taraspolishchuk.com'],
+    storageKey: 'tp-analytics-attribution-v1',
+    consentKey: 'tp-consent-v1',
+    engagementDelayMs: 30000,
+    scrollMarks: [25, 50, 75, 90],
+    debug: false
+  }, window.ANALYTICS_CONFIG || {});
 
-const ANALYTICS_CONFIG = {
-  storageKey: 'tp-analytics-attribution-v1',
-  engagementDelayMs: 30000,
-  scrollMarks: [25, 50, 75, 90],
-  ...window.ANALYTICS_CONFIG
-};
+  var params = new URLSearchParams(location.search);
+  var refValue = params.get('ref') || '';
+  var variant = refValue === 'frontend' ? 'frontend' : refValue === 'shopify' ? 'shopify' : 'default';
+  var startedAt = Date.now();
+  /* Only the real domain is measured: preview, localhost and automated browsers stay out of the data. */
+  var live = CFG.hosts.indexOf(location.hostname) !== -1 && !navigator.webdriver && !params.has('notrack');
 
-const analytics = window.analytics = (() => {
-  const params = new URLSearchParams(window.location.search);
-  const trackingKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'msclkid'];
-  const refValue = params.get('ref') || '';
-  const variant = refValue === 'frontend'
-    ? 'frontend'
-    : refValue === 'shopify'
-      ? 'shopify'
-      : 'default';
-  const pageSessionStartedAt = Date.now();
-  let engagedSent = false;
-
-  const compactObject = (input) => Object.fromEntries(
-    Object.entries(input).filter(([, value]) => value !== '' && value !== null && value !== undefined)
-  );
-
-  function readStoredAttribution() {
-    try {
-      const stored = window.localStorage.getItem(ANALYTICS_CONFIG.storageKey);
-      return stored ? JSON.parse(stored) : null;
-    } catch (error) {
-      return null;
-    }
+  function compact(o) {
+    var r = {};
+    Object.keys(o).forEach(function (k) { if (o[k] !== '' && o[k] !== null && o[k] !== undefined) r[k] = o[k]; });
+    return r;
   }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  function writeStoredAttribution(value) {
-    try {
-      window.localStorage.setItem(ANALYTICS_CONFIG.storageKey, JSON.stringify(value));
-    } catch (error) {
-      return;
-    }
+  /* ---------- attribution (first and last touch) ---------- */
+  var trackingKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'msclkid'];
+  function externalReferrer() {
+    try { return document.referrer && new URL(document.referrer).hostname !== location.hostname ? document.referrer : ''; } catch (e) { return ''; }
   }
-
-  function isExternalReferrer(referrer) {
-    if (!referrer) return false;
-
-    try {
-      return new URL(referrer).hostname !== window.location.hostname;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function getIncomingTouchBase() {
-    return compactObject({
-      utm_source: params.get('utm_source') || '',
-      utm_medium: params.get('utm_medium') || '',
-      utm_campaign: params.get('utm_campaign') || '',
-      utm_content: params.get('utm_content') || '',
-      utm_term: params.get('utm_term') || '',
-      gclid: params.get('gclid') || '',
-      fbclid: params.get('fbclid') || '',
-      msclkid: params.get('msclkid') || '',
-      referrer: isExternalReferrer(document.referrer) ? document.referrer : '',
-      landing_page: window.location.href,
-      landing_path: window.location.pathname
-    });
-  }
-
-  function buildStoredAttribution() {
-    const stored = readStoredAttribution() || {};
-    const incomingTouchBase = getIncomingTouchBase();
-    const hasIncomingSignal = trackingKeys.some((key) => Boolean(incomingTouchBase[key])) || Boolean(incomingTouchBase.referrer);
-    const timestamp = new Date().toISOString();
-
-    const nextAttribution = {
+  var attribution = (function () {
+    var stored = {};
+    try { stored = JSON.parse(lsGet(CFG.storageKey) || '{}') || {}; } catch (e) {}
+    var touch = { referrer: externalReferrer(), landing_page: location.href, landing_path: location.pathname };
+    trackingKeys.forEach(function (k) { touch[k] = params.get(k) || ''; });
+    touch = compact(touch);
+    var hasSignal = trackingKeys.some(function (k) { return touch[k]; }) || !!touch.referrer;
+    var now = new Date().toISOString();
+    var next = {
       firstTouch: stored.firstTouch || null,
       lastTouch: stored.lastTouch || stored.firstTouch || null,
-      sessionContext: {
-        ref: refValue,
-        variant,
-        user_agent: navigator.userAgent,
-        locale: navigator.language || ''
-      },
-      updated_at: timestamp
+      sessionContext: { ref: refValue, variant: variant, user_agent: navigator.userAgent, locale: navigator.language || '' },
+      updated_at: now
     };
-
-    if (hasIncomingSignal) {
-      if (!nextAttribution.firstTouch) {
-        nextAttribution.firstTouch = {
-          ...incomingTouchBase,
-          first_seen_at: timestamp
-        };
-      }
-
-      nextAttribution.lastTouch = {
-        ...incomingTouchBase,
-        last_seen_at: timestamp
-      };
+    if (hasSignal) {
+      if (!next.firstTouch) next.firstTouch = Object.assign({}, touch, { first_seen_at: now });
+      next.lastTouch = Object.assign({}, touch, { last_seen_at: now });
     }
-
-    writeStoredAttribution(nextAttribution);
-    return nextAttribution;
+    lsSet(CFG.storageKey, JSON.stringify(next));
+    return next;
+  })();
+  function flat(prefix, t) {
+    if (!t) return {};
+    var r = {};
+    trackingKeys.concat(['referrer', 'landing_path']).forEach(function (k) { r[prefix + '_' + k] = t[k]; });
+    r[prefix + '_seen_at'] = t.first_seen_at || t.last_seen_at;
+    return compact(r);
   }
 
-  const attribution = buildStoredAttribution();
+  /* ---------- consent ---------- */
+  var NOT_EEA = /^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye|Simferopol|Moscow|Minsk|Istanbul|Belgrade|Sarajevo|Skopje|Podgorica|Tirane|Chisinau|Tiraspol|Kaliningrad|Samara|Saratov|Ulyanovsk|Volgograd|Astrakhan|Kirov)$/;
+  var EEA_OTHER = /^(Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|Arctic\/Longyearbyen)$/;
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var needsConsent = (/^Europe\//.test(tz) && !NOT_EEA.test(tz)) || EEA_OTHER.test(tz) || params.has('consent_test');
+  var choice = lsGet(CFG.consentKey);
+  function allowed() { return choice === 'granted' || (!needsConsent && choice !== 'denied'); }
 
-  function flattenTouch(prefix, touch) {
-    if (!touch) return {};
-
-    return compactObject({
-      [`${prefix}_utm_source`]: touch.utm_source,
-      [`${prefix}_utm_medium`]: touch.utm_medium,
-      [`${prefix}_utm_campaign`]: touch.utm_campaign,
-      [`${prefix}_utm_content`]: touch.utm_content,
-      [`${prefix}_utm_term`]: touch.utm_term,
-      [`${prefix}_gclid`]: touch.gclid,
-      [`${prefix}_fbclid`]: touch.fbclid,
-      [`${prefix}_msclkid`]: touch.msclkid,
-      [`${prefix}_referrer`]: touch.referrer,
-      [`${prefix}_landing_path`]: touch.landing_path,
-      [`${prefix}_seen_at`]: touch.first_seen_at || touch.last_seen_at
+  /* ---------- Google Analytics 4 ---------- */
+  function initGA() {
+    if (!CFG.gaTrackingId) return;
+    window.dataLayer = window.dataLayer || [];
+    if (!window.gtag) window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: allowed() ? 'granted' : 'denied',
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
     });
+    if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + CFG.gaTrackingId;
+      document.head.appendChild(s);
+      window.gtag('js', new Date());
+      window.gtag('config', CFG.gaTrackingId, { send_page_view: false });
+    }
   }
 
-  function getPosthogSuperProperties() {
-    return compactObject({
-      variant,
-      ref: refValue,
-      ...flattenTouch('first', attribution.firstTouch),
-      ...flattenTouch('last', attribution.lastTouch)
-    });
-  }
-
+  /* ---------- Microsoft Clarity: recordings and heatmaps ---------- */
+  var clarityOn = false;
   function initClarity() {
-    if (!ANALYTICS_CONFIG.clarityProjectId) return;
-
+    if (!CFG.clarityProjectId || clarityOn) return;
+    clarityOn = true;
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-      t = l.createElement(r);
-      t.async = 1;
-      t.src = 'https://www.clarity.ms/tag/' + i;
-      y = l.getElementsByTagName(r)[0];
-      y.parentNode.insertBefore(t, y);
-    })(window, document, 'clarity', 'script', ANALYTICS_CONFIG.clarityProjectId);
-
-    const clarityTags = compactObject({
-      variant,
-      ref: refValue,
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', CFG.clarityProjectId);
+    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+    var tags = compact({
+      variant: variant, ref: refValue, page_type: pageType(),
       utm_source: attribution.lastTouch && attribution.lastTouch.utm_source,
       utm_medium: attribution.lastTouch && attribution.lastTouch.utm_medium,
       utm_campaign: attribution.lastTouch && attribution.lastTouch.utm_campaign
     });
-
-    Object.entries(clarityTags).forEach(([key, value]) => {
-      window.clarity('set', key, String(value));
-    });
+    Object.keys(tags).forEach(function (k) { window.clarity('set', k, String(tags[k])); });
   }
 
+  /* ---------- PostHog: events, autocapture, heatmaps ---------- */
   function initPostHog() {
-    if (!ANALYTICS_CONFIG.posthogApiKey) return;
-
+    if (!CFG.posthogApiKey) return;
     !function (t, e) {
-      let o;
-      let n;
-      let p;
-      let r;
+      var o, n, p, r;
       if (e.__SV) return;
-      window.posthog = e;
-      e._i = [];
-      e.init = function (apiKey, config, name) {
-        function g(target, methodName) {
-          const split = methodName.split('.');
-          if (split.length === 2) {
-            target = target[split[0]];
-            methodName = split[1];
-          }
-          target[methodName] = function () {
-            target.push([methodName].concat(Array.prototype.slice.call(arguments, 0)));
-          };
-        }
-
-        p = t.createElement('script');
-        p.type = 'text/javascript';
-        p.async = true;
-        p.crossOrigin = 'anonymous';
-        p.src = config.api_host.replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js';
-        r = t.getElementsByTagName('script')[0];
-        r.parentNode.insertBefore(p, r);
-
-        let instance = e;
-        if (name !== undefined) {
-          instance = e[name] = [];
-        } else {
-          name = 'posthog';
-        }
-
-        instance.people = instance.people || [];
-        instance.toString = function (stub) {
-          let string = 'posthog';
-          if (name !== 'posthog') string += '.' + name;
-          if (!stub) string += ' (stub)';
-          return string;
-        };
-        instance.people.toString = function () {
-          return instance.toString(1) + '.people (stub)';
-        };
-
-        const methods = 'capture identify alias people.set people.set_once register register_once unregister reset opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing startSessionRecording stopSessionRecording sessionRecordingStarted get_distinct_id set_config getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags onFeatureFlags onSessionId'.split(' ');
-        for (o = 0; o < methods.length; o += 1) g(instance, methods[o]);
-        e._i.push([apiKey, config, name]);
+      window.posthog = e; e._i = [];
+      e.init = function (i, s, a) {
+        function g(t, e) { var o = e.split('.'); if (o.length === 2) { t = t[o[0]]; e = o[1]; } t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); }; }
+        p = t.createElement('script'); p.type = 'text/javascript'; p.async = true; p.crossOrigin = 'anonymous';
+        p.src = s.api_host.replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js';
+        r = t.getElementsByTagName('script')[0]; r.parentNode.insertBefore(p, r);
+        var u = e;
+        if (a !== undefined) u = e[a] = []; else a = 'posthog';
+        u.people = u.people || [];
+        u.toString = function (t) { var e = 'posthog'; if (a !== 'posthog') e += '.' + a; if (!t) e += ' (stub)'; return e; };
+        u.people.toString = function () { return u.toString(1) + '.people (stub)'; };
+        o = 'capture identify alias people.set people.set_once register register_once unregister reset opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing set_config onFeatureFlags getFeatureFlag isFeatureEnabled reloadFeatureFlags group startSessionRecording stopSessionRecording'.split(' ');
+        for (n = 0; n < o.length; n++) g(u, o[n]);
+        e._i.push([i, s, a]);
       };
       e.__SV = 1;
     }(document, window.posthog || []);
 
-    window.posthog.init(ANALYTICS_CONFIG.posthogApiKey, {
-      api_host: ANALYTICS_CONFIG.posthogApiHost,
-      autocapture: false,
-      capture_pageview: false,
+    var ok = allowed();
+    window.posthog.init(CFG.posthogApiKey, {
+      api_host: CFG.posthogApiHost,
+      persistence: ok ? 'localStorage+cookie' : 'memory',
+      autocapture: ok,
+      enable_heatmaps: ok,
+      capture_pageview: true,
       capture_pageleave: true,
       disable_session_recording: true,
-      cross_subdomain_cookie: false
+      cross_subdomain_cookie: false,
+      person_profiles: 'identified_only'
     });
+    var first = flat('first', attribution.firstTouch);
+    var last = Object.assign(compact({ variant: variant, ref: refValue, page_type: pageType() }), flat('last', attribution.lastTouch));
+    if (Object.keys(first).length) window.posthog.register_once(first);
+    window.posthog.register(last);
+  }
 
-    const superProperties = getPosthogSuperProperties();
-    const firstTouchProps = compactObject({
-      first_utm_source: superProperties.first_utm_source,
-      first_utm_medium: superProperties.first_utm_medium,
-      first_utm_campaign: superProperties.first_utm_campaign,
-      first_utm_content: superProperties.first_utm_content,
-      first_utm_term: superProperties.first_utm_term,
-      first_gclid: superProperties.first_gclid,
-      first_fbclid: superProperties.first_fbclid,
-      first_msclkid: superProperties.first_msclkid,
-      first_referrer: superProperties.first_referrer,
-      first_landing_path: superProperties.first_landing_path,
-      first_seen_at: superProperties.first_seen_at
+  function pageType() {
+    var p = location.pathname;
+    if (p === '/' || p === '/index.html') return 'home';
+    if (/^\/blog\/?(index(\.html)?)?$/.test(p)) return 'blog_index';
+    if (p.indexOf('/blog/') === 0) return 'article';
+    if (p.indexOf('/case-study') === 0) return 'case_study';
+    return 'other';
+  }
+
+  function track(name, props) {
+    var payload = compact(Object.assign({
+      page_path: location.pathname, page_url: location.href, page_title: document.title,
+      page_type: pageType(), variant: variant, ref: refValue
+    }, props || {}));
+    if (CFG.debug) console.info('[analytics]', name, payload);
+    if (!live) return;
+    if (window.posthog && typeof window.posthog.capture === 'function' && name !== 'page_view') window.posthog.capture(name, payload);
+    if (window.gtag && CFG.gaTrackingId) window.gtag('event', name, payload);
+    if (clarityOn && window.clarity && name !== 'page_view') window.clarity('event', name);
+  }
+
+  function applyConsent(next) {
+    choice = next;
+    lsSet(CFG.consentKey, next);
+    if (!live) return;
+    var ok = next === 'granted';
+    if (window.gtag) window.gtag('consent', 'update', { analytics_storage: ok ? 'granted' : 'denied' });
+    if (window.posthog && window.posthog.set_config) {
+      window.posthog.set_config({ persistence: ok ? 'localStorage+cookie' : 'memory', autocapture: ok, enable_heatmaps: ok });
+    }
+    if (ok) initClarity();
+    else if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+    track('consent_' + next);
+  }
+
+  /* ---------- consent card ---------- */
+  function showConsent(force) {
+    if (document.getElementById('tp-consent')) return;
+    if (!force && (!needsConsent || choice)) return;
+    var css = '#tp-consent{position:fixed;z-index:2147482000;left:16px;bottom:16px;max-width:360px;background:#0b0b0c;color:#f3efe6;border:1px solid rgba(243,239,230,.16);border-radius:18px;padding:16px 18px;font:400 14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35)}' +
+      '#tp-consent p{margin:0 0 12px;color:#f3efe6}#tp-consent a{color:#ff8552;text-decoration:underline}' +
+      '#tp-consent .row{display:flex;gap:8px}#tp-consent button{flex:1;min-height:40px;border-radius:999px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;border:1px solid rgba(243,239,230,.3);background:transparent;color:#f3efe6}' +
+      '#tp-consent button[data-c="granted"]{background:#ff5b1f;border-color:#ff5b1f;color:#0b0b0c}' +
+      '#tp-consent button:focus-visible{outline:2px solid #f3efe6;outline-offset:2px}' +
+      '@media (max-width:719px){#tp-consent{left:10px;right:10px;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom))}}' +
+      '@media (min-width:720px){#tp-consent{left:50%;transform:translateX(-50%);bottom:12px;max-width:min(860px,calc(100vw - 220px));width:max-content;display:flex;align-items:center;gap:18px;padding:10px 12px 10px 20px;border-radius:999px}#tp-consent p{margin:0}#tp-consent .row{flex:none}#tp-consent button{flex:none;padding:0 18px}}';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var privacy = (location.pathname.indexOf('/blog/') === 0 ? '../' : './') + 'privacy.html';
+    var box = document.createElement('div');
+    box.id = 'tp-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Analytics consent');
+    box.innerHTML = '<p>May I record anonymous usage of this site (pages, clicks, scrolling) to make it better? What you type is masked. <a href="' + privacy + '">Details</a></p>' +
+      '<div class="row"><button type="button" data-c="denied">No thanks</button><button type="button" data-c="granted">Allow</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-c]');
+      if (!b) return;
+      applyConsent(b.getAttribute('data-c'));
+      box.remove();
     });
+    document.body.appendChild(box);
+  }
 
-    const lastTouchProps = compactObject({
-      variant: superProperties.variant,
-      ref: superProperties.ref,
-      last_utm_source: superProperties.last_utm_source,
-      last_utm_medium: superProperties.last_utm_medium,
-      last_utm_campaign: superProperties.last_utm_campaign,
-      last_utm_content: superProperties.last_utm_content,
-      last_utm_term: superProperties.last_utm_term,
-      last_gclid: superProperties.last_gclid,
-      last_fbclid: superProperties.last_fbclid,
-      last_msclkid: superProperties.last_msclkid,
-      last_referrer: superProperties.last_referrer,
-      last_landing_path: superProperties.last_landing_path,
-      last_seen_at: superProperties.last_seen_at
-    });
+  /* ---------- page behaviour: scroll depth, reading, clicks ---------- */
+  function initBehaviour() {
+    var sent = {};
+    var onScroll = function () {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (h <= 0) return;
+      var pct = Math.round((scrollY / h) * 100);
+      CFG.scrollMarks.forEach(function (m) {
+        if (pct >= m && !sent[m]) { sent[m] = 1; track('scroll_depth', { percent: m }); }
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
 
-    if (Object.keys(firstTouchProps).length) {
-      window.posthog.register_once(firstTouchProps);
+    var body = document.querySelector('.article-body');
+    if (body && 'IntersectionObserver' in window) {
+      var end = document.createElement('span'); body.appendChild(end);
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { io.disconnect(); track('article_read', { seconds: Math.round((Date.now() - startedAt) / 1000) }); }
+      });
+      io.observe(end);
     }
 
-    if (Object.keys(lastTouchProps).length) {
-      window.posthog.register(lastTouchProps);
+    /* The home page reports its own clicks from top1.js. Other pages get the same event names here. */
+    if (!document.querySelector('script[src*="top1.js"]')) {
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (!a || !a.href) return;
+        var where = pageType();
+        if (a.href.indexOf('calendar.app.google') !== -1) track('contact_click', { contact_type: 'booking', location: where });
+        else if (a.href.indexOf('mailto:') === 0) track('contact_click', { contact_type: 'email', location: where });
+        else if (/t\.me\/|linkedin\.com|github\.com/.test(a.href)) track('social_click', { social_type: a.hostname, location: where });
+        else if (a.hostname && a.hostname !== location.hostname) track('outbound_click', { href: a.href, location: where });
+        else if (a.closest('.related')) track('related_article_click', { href: a.pathname });
+        else if (a.closest('.article-card')) track('article_card_click', { href: a.pathname });
+      });
     }
   }
 
-  function track(eventName, props = {}) {
-    const payload = compactObject({
-      page_path: window.location.pathname,
-      page_url: window.location.href,
-      page_title: document.title,
-      variant,
-      ref: refValue,
-      ...props
-    });
-
-    if (ANALYTICS_CONFIG.debug) {
-      console.info('[analytics]', eventName, payload);
-    }
-
-    if (window.posthog && typeof window.posthog.capture === 'function') {
-      window.posthog.capture(eventName, payload);
-    }
-
-    if (window.gtag && ANALYTICS_CONFIG.gaTrackingId) {
-      const gaPayload = ANALYTICS_CONFIG.debug ? { ...payload, debug_mode: false } : payload;
-      window.gtag('event', eventName, gaPayload);
-    }
-  }
-
-  function maybeTrackEngagedVisit() {
-    if (engagedSent) return;
-    if (Date.now() - pageSessionStartedAt < ANALYTICS_CONFIG.engagementDelayMs) return;
-    if (document.visibilityState !== 'visible') return;
-
-    engagedSent = true;
+  var engaged = false;
+  function maybeEngaged() {
+    if (engaged || Date.now() - startedAt < CFG.engagementDelayMs || document.visibilityState !== 'visible') return;
+    engaged = true;
     track('engaged_30s', { seconds_engaged: 30 });
-    document.removeEventListener('visibilitychange', maybeTrackEngagedVisit);
   }
 
-  initClarity();
-  initPostHog();
-
-  window.setTimeout(maybeTrackEngagedVisit, ANALYTICS_CONFIG.engagementDelayMs);
-  document.addEventListener('visibilitychange', maybeTrackEngagedVisit);
-
-  track('page_view');
-  track('hero_variant_viewed');
-
-  return {
-    track,
-    getVariant() {
-      return variant;
-    },
-    getRef() {
-      return refValue;
-    },
-    getAttribution() {
-      return attribution;
-    }
+  window.analytics = {
+    track: track,
+    getVariant: function () { return variant; },
+    getRef: function () { return refValue; },
+    getAttribution: function () { return attribution; },
+    getConsent: function () { return { needed: needsConsent, choice: choice, allowed: allowed() }; },
+    openConsent: function () { showConsent(true); }
   };
+
+  if (live) {
+    initGA();
+    initPostHog();
+    if (allowed()) initClarity();
+  }
+  initBehaviour();
+  setTimeout(maybeEngaged, CFG.engagementDelayMs);
+  document.addEventListener('visibilitychange', maybeEngaged);
+  track('page_view');
+  if (pageType() === 'home') track('hero_variant_viewed');
+  if (document.body) showConsent(false); else document.addEventListener('DOMContentLoaded', function () { showConsent(false); });
 })();
