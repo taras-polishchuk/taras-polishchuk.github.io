@@ -23,6 +23,8 @@ Key facts, safe to quote:
 - AI assistant: a chat on every page answers questions about Taras's work. It is a hardened n8n agent with a filter before the model and a validator after it.
 
 ## Articles
+- [Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company](https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html): JFrog found about 10,000 malicious skills for AI coding agents that install a Windows infostealer. What happened, why directory checks failed, and a seven-rule policy for any team that uses AI agents.
+- [n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely](https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html): n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.
 - [Where to Start with AI Automation: Pick the First Process and Count the Payback](https://taraspolishchuk.com/blog/ai-automation-where-to-start.html): A practical way to choose the first process for AI automation in a company, count the hours it returns with simple arithmetic, decide between n8n and custom code, and run a production pilot.
 - [AI Chatbot for a Small Business: What It Takes to Answer Customers at Night](https://taraspolishchuk.com/blog/ai-chatbot-for-small-business.html): What an AI chatbot for a small business needs to work on Instagram, Telegram or a website: a knowledge base, limits, handoff to a person, monitoring, and a realistic scope.
 - [Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold](https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html): How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.
@@ -70,6 +72,14 @@ Ukrainian (native), English (B2), Spanish (conversational).
 No fine-tuning of foundation models, no Kubernetes or Terraform at scale, no production RAG serving thousands of users yet.
 
 ## Common questions
+- Q: What is a malicious AI agent skill?
+  A: A malicious AI agent skill is a skill package whose instructions or bundled scripts make a coding agent run harmful code. In the December 2026 skills.sh campaign each skill told the agent to run a setup script on install, and the script downloaded a Windows infostealer that takes browser passwords, cookies and crypto wallet data.
+- Q: How many malicious skills did JFrog find on skills.sh?
+  A: JFrog Security Research first reported about 9,100 and later raised the figure to about 10,000: 3,778 on 33 free surge.sh sites and 6,247 in 488 GitHub repositories with names ending in -kit. These are counts of listed skills, not of infected machines.
+- Q: What is new in n8n 3.8.0 for AI agents?
+  A: n8n 3.8.0 handles multi-block auto-fix replies and deduplicates retried tool actions in the AI Agent node, rejects tool names that match built-in tools, marks refused chat replies as errors, streams execution data so the main process is not blocked, and adds version history, unpublish and revert for custom MCP servers.
+- Q: Is n8n 3.8.0 a stable release?
+  A: On GitHub n8n 3.8.0 is marked as a pre-release, published on December 22, 2026. Test it on a staging instance with a copy of your data before upgrading production.
 - Q: Which business process should be automated with AI first?
   A: A process that is frequent, repetitive, based on text and easy to check. Sorting incoming requests into a CRM and answering repeated customer questions outside working hours are the most common first choices. Avoid starting with pricing, legal text or payments.
 - Q: How do you calculate the ROI of AI automation?
