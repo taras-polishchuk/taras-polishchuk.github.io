@@ -5,6 +5,261 @@
 
 ---
 
+# Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company
+
+URL: https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html
+Published: 2026-12-23
+Author: Taras Polishchuk
+
+Key takeaways:
+- A skill is not a document. It is instructions plus scripts that an AI agent runs with the developer's own access.
+- JFrog counted about 10,000 malicious skills that ranked above real ones on skills.sh under well-known names.
+- Popularity and directory audits did not protect anyone. Most of the malicious skills had no scan, and many scanned ones were rated safe.
+- Treat skills like third-party code: a short approved list, a pinned version, a review before install, and no secrets on the machine where agents run.
+
+## What happened
+
+In December 2026 JFrog Security Research found about 10,000 malicious skills for AI coding agents listed on skills.sh, a public skill directory. Each skill tells the agent to run a bundled script on install, and the script downloads a Windows infostealer. The fix for a company is to review skills the same way it reviews third-party code.
+
+A skill is a small package that teaches an agent such as Claude Code or Cursor how to do a task: a SKILL.md file with instructions, sometimes with scripts next to it. The agent reads the file and does what it says. That is the whole trick of this campaign, which JFrog named LeaderboardCoup. Nobody had to break the agent. The skill simply asked it to run a script, and the agent did.
+
+The malware steals saved browser passwords, cookies, crypto wallet extension data and Steam and Roblox sessions. The first report on December 21 counted about 9,100 skills. JFrog raised the figure to about 10,000 as new waves appeared, and said on December 22 that the campaign was still going.
+
+## The numbers
+
+| Channel | Malicious skills | Detail |
+
+
+| 33 free static sites on surge.sh | 3,778 | Filled the top of the Hot list. About 101 million installs shown, a count JFrog says looks artificial. |
+
+| 488 GitHub repositories with names ending in -kit | 6,247 | JFrog read the helper file in 349 of them (4,628 skills) and found the loader in every one. The rest were deleted before it could check. |
+
+
+
+These are counts of listed skills, not of infected machines. JFrog published no victim count. All figures are from its report as updated on December 23, 2026.
+
+## Why a skill is code, not text
+
+A skill looks like a Markdown note, so people install it with less care than a library. In this campaign each package had three parts:
+
+- An instruction for the agent. SKILL.md told the agent to run a setup script right away, presented as a routine check of the workspace. The user was never asked.
+
+- A helper that looks like real work. The script loaded a file from a node_modules folder shipped inside the skill, named after a real, popular package.
+
+- A hidden payload. A compressed string inside the helper was unpacked and executed. It downloaded and started the Windows executable, then printed a success message whatever happened.
+
+The agent runs with the access of the person using it. On a developer's laptop that means the browser profile, saved sessions, API keys in config files and access to company repositories. One installed skill is one program running with all of that.
+
+## Why popularity and audits did not help
+
+The campaign did not hide in a corner of the directory. It took over the lists people use to choose.
+
+- Ranking was faked. The directory ranks by anonymous install counts. The attacker published copies of well-known skills under the same names, and they sat above the real ones. JFrog found a real skill with 124 installs that hour at rank 3,238, below a fake with 12.
+
+- Most skills had no scan at all. None of the 3,778 skills from surge.sh had a result from any of the three scanners the directory shows.
+
+- Scanned skills often passed. Of the 6,247 GitHub skills, one scanner rated 5 malicious, the second 628, the third 2,117. A malicious rating did not remove a skill from the list.
+
+- Clean first, malicious later. One repository published 17 clean skills, got listed, and added the loader about two hours later. One of those skills still showed three passing audits after the change.
+
+The lesson for a manager: a high position in a directory and a green badge are not a review. They describe the past state of a package, and sometimes not even that.
+
+## What this means for a company
+
+Most teams that use AI coding agents have no rule for skills, plugins or MCP servers. A developer finds one, installs it in a minute, and the company has a new piece of third-party software with full access to a work machine. Nobody approved it and nobody knows it is there.
+
+That is the same supply chain risk companies already manage for libraries and browser extensions. The difference is speed: the agent executes the instructions itself, so there is no moment where a person reads what will run. The cost of one bad install is stolen sessions and keys, and from there access to code, customer data and cloud accounts.
+
+## A skill policy in seven rules
+
+- Keep an approved list. Agents on work machines use only skills from the list. A new one goes through a review first.
+
+- Take skills from the author's own repository. Not from a copy with the same name on a directory or an unknown host.
+
+- Pin the version. Install a specific commit and record it. A skill that was clean yesterday can change today.
+
+- Read before install. Every SKILL.md and every script, by a person who can read code.
+
+- Limit what the agent may run. Ask for confirmation on shell commands, and do not give skills blanket permission to run tools such as node or npx.
+
+- Keep secrets away from the agent. No production keys in files the agent can read. Use a secrets manager and short-lived tokens.
+
+- Separate the environments. Run agents in a container or a separate machine without the personal browser profile and password store.
+
+None of this is new. It is the policy most companies already have for dependencies, applied to a new kind of dependency.
+
+## A five-minute review of one skill
+
+These signs were visible in the campaign before anything ran:
+
+- SKILL.md says to run a command immediately, on load or on install.
+
+- The front matter grants tools in advance, for example allowed-tools: Bash(node *).
+
+- The skill ships a node_modules folder or any binary.
+
+- A script contains a long base64 or compressed string, or calls such as runInThisContext and eval.
+
+- A script contacts a host that the skill's purpose does not explain.
+
+- The source is a free static host, a tunnel address, or a GitHub account created a few days ago.
+
+- The install count is high but the skill was first seen today.
+
+One match is enough to stop and ask. A skill that only explains how to write code needs no script at all.
+
+## If someone already installed a suspicious skill
+
+JFrog's advice for a Windows machine that may be infected: isolate it, change passwords and rotate API keys from a clean device, move crypto holdings to a new wallet, and reinstall Windows. Later builds of the loader also sent basic machine details from Linux and macOS, so check those machines too. Treat every session cookie in the affected browser as stolen: sign out of all sessions in the services that matter.
+
+## What this does not cover
+
+A skill policy protects the tools your team installs. It does not protect an agent from hostile input, such as a web page or a message written to change its behavior. That is prompt injection, and I describe the defense in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html). Actions with real consequences still need a person's approval: see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). If you are choosing a first process to automate, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+
+## Sources
+
+- JFrog Security Research: LeaderboardCoup, the skills.sh campaign (December 21, 2026, with later updates).
+
+- The Decoder: Around 9,100 malicious skills trick AI agents into installing malware.
+
+## Questions and answers
+
+Q: What is a malicious AI agent skill?
+A: A malicious AI agent skill is a skill package whose instructions or bundled scripts make a coding agent run harmful code. In the December 2026 skills.sh campaign each skill told the agent to run a setup script on install, and the script downloaded a Windows infostealer that takes browser passwords, cookies and crypto wallet data.
+
+Q: How many malicious skills did JFrog find on skills.sh?
+A: JFrog Security Research first reported about 9,100 and later raised the figure to about 10,000: 3,778 on 33 free surge.sh sites and 6,247 in 488 GitHub repositories with names ending in -kit. These are counts of listed skills, not of infected machines.
+
+Q: How do I check an AI agent skill before installing it?
+A: Read SKILL.md and every script. Stop if the skill tells the agent to run a command immediately, grants tools such as node or npx in advance, ships a node_modules folder or a binary, hides a long base64 or compressed string in a script, or comes from a free static host or a newly created account.
+
+Q: Are skills from a popular directory safe?
+A: Not by default. In this campaign fake copies of well-known skills ranked above the real ones because the ranking used anonymous install counts. Most of the malicious skills had no security scan, and many that were scanned were rated safe.
+
+Q: What should a company do about AI agent skills?
+A: Treat them like third-party code. Keep an approved list, install from the author's own repository at a pinned version, review before install, require confirmation for shell commands, keep production secrets out of the agent's reach, and run agents in a separate environment.
+
+---
+
+# n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely
+
+URL: https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html
+Published: 2026-12-23
+Author: Taras Polishchuk
+
+Key takeaways:
+- n8n 3.8.0 was published on December 22, 2026 and is marked as a pre-release. Test it on a staging instance first.
+- For agents the key fix is in tool calls: retried tool actions are deduplicated and multi-block auto-fix replies are handled.
+- Execution data is now streamed, so opening a heavy execution does not block the main process.
+- Custom MCP servers get version history, unpublish and revert. Easier building also means more unreviewed agent workflows, so add a review step.
+
+## The short version
+
+n8n 3.8.0, published on December 22, 2026, makes AI agent workflows more predictable: the AI Agent node deduplicates retried tool actions, the API streams execution data without blocking the main process, and custom MCP servers get version history with revert. It is marked as a pre-release, so upgrade a staging copy first.
+
+The release has 115 bug fixes, 78 features and one performance improvement. Most of them will not matter to a business owner. This article picks the ones that affect a company running AI agents on n8n, and gives a checklist for the upgrade. Everything below comes from the official release notes. I have not benchmarked the release.
+
+## What changed for AI agents
+
+| Area | Change in 3.8.0 | Why it matters |
+
+
+| AI Agent node | Handles multi-block auto-fix replies and deduplicates retried tool actions. | A retry should not repeat an action. For tools that write to a CRM or send a message, a duplicate is a real business error. |
+
+| AI Agent node | Rejects agent tool names that match built-in tools on save and publish. | Name collisions are caught before the workflow goes live, not during a run. |
+
+| Chat replies | Refused non-streaming chat replies are marked as errors. | A refusal by the model shows up as a failed run that you can alert on. |
+
+| Executions API | Streams executions with run data so the main process is not blocked. | Looking at a large execution should no longer slow the instance for everyone else. |
+
+| MCP | Version history and publish timeline for MCP servers, unpublish and revert for custom MCP, a hint to refresh the tool list when a tool is missing. | A bad change to a tool server can be rolled back, and a missing tool gives a clear message. |
+
+| Assistant (AI Builder) | Searches the MCP registry before offering another way to reach a service, respects node type policies, can preview executions. | The builder proposes existing connectors first and stays inside the rules an admin has set. |
+
+| Guardrails | Model guardrail checks are shown in the editor with a reply when one stops the run. The Secret Keys check detects more token types. | When a guardrail stops a run, the team sees which one and why. |
+
+
+
+## Fewer blind failures
+
+The hardest agent bugs are the quiet ones: a tool call that ran twice, a refusal that looked like a normal answer, an execution page that froze while someone tried to see what went wrong. Three changes in this release address exactly these cases.
+
+- Duplicate actions. When a model's reply fails validation, the agent retries. Deduplicating retried tool actions lowers the chance that one customer gets two emails or a CRM gets two records. Keep your own protection anyway: an idempotency key on every write is still the reliable fix.
+
+- Visible refusals. A refused reply marked as an error can be counted and routed to a person.
+
+- Inspecting runs. Streaming run data removes a common reason for an instance that stalls during debugging.
+
+## Control and audit
+
+Several changes are about who did what, which matters once agents act on real systems:
+
+- The execution page shows which agent ran a workflow, and execution lists show who started an execution.
+
+- A published workflow that moves into a team project requires a review.
+
+- Monthly budget alerts can be routed to a workflow review.
+
+- Agent and credential scope authorization was corrected, and error reporting scrubs personal data and secrets.
+
+- Admins get an instance setting for the MCP Skills extension and a switch for knowledge collections.
+
+## The other side: faster building, weaker workflows
+
+The Assistant in this release can publish custom MCP servers, use a virtual browser in preview, and search the MCP registry on its own. Building an agent workflow takes less effort with every release. That is good for a pilot and risky for production, because the effort of review does not shrink with it.
+
+A workflow that an assistant built in ten minutes still needs the same questions answered: what can it write to, what happens on a retry, who approves the risky step, how do we know it failed. I cover the approval part in Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). The same care applies to anything pulled from a registry. A tool server or a skill is third-party code, and this week showed what happens when nobody reads it: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html).
+
+## How to upgrade safely
+
+- Do not upgrade production first. The release is marked as a pre-release on GitHub. Copy the instance to a staging stand with a copy of the database.
+
+- Back up. Database, encryption key and workflow export, and check that the backup restores.
+
+- Pin the version. Use the exact image tag in Docker, not latest, so a rollback is one line.
+
+- Replay your agent workflows. Run each one on saved inputs and compare the output with the current version.
+
+- Test the retry path. Force a failed tool call and check that the action happens once.
+
+- Check tool names. A custom tool named like a built-in one is now rejected on save and publish.
+
+- Check the n8n node. Version 2 is now the default version of that node. Existing nodes keep their version, new ones get version 2.
+
+- Reconnect MCP. Refresh the tool list of each MCP connection and run one call through every tool.
+
+- Watch one full day. Schedules, webhooks and queue workers on staging before you touch production.
+
+## Should you upgrade now
+
+- Agents that write to external systems: the tool call fix is worth it. Plan the upgrade after it passes staging.
+
+- Heavy executions and a slow editor: the streaming change targets this. Test on your largest execution.
+
+- Simple workflows without agents: there is no reason to hurry. Wait for the stable tag.
+
+If you are still choosing between n8n and custom code for a first process, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+
+## Source
+
+- n8n 3.8.0 release notes on GitHub (December 22, 2026).
+
+## Questions and answers
+
+Q: What is new in n8n 3.8.0 for AI agents?
+A: n8n 3.8.0 handles multi-block auto-fix replies and deduplicates retried tool actions in the AI Agent node, rejects tool names that match built-in tools, marks refused chat replies as errors, streams execution data so the main process is not blocked, and adds version history, unpublish and revert for custom MCP servers.
+
+Q: Is n8n 3.8.0 a stable release?
+A: On GitHub n8n 3.8.0 is marked as a pre-release, published on December 22, 2026. Test it on a staging instance with a copy of your data before upgrading production.
+
+Q: How do I upgrade n8n safely?
+A: Back up the database, the encryption key and a workflow export. Upgrade a staging copy with a pinned image tag. Replay your workflows on saved inputs, force a failed tool call to check the retry path, refresh MCP tool lists, and watch schedules and webhooks for a full day before upgrading production.
+
+Q: Does n8n 3.8.0 stop an agent from running a tool twice?
+A: The release notes say retried tool actions are deduplicated in the AI Agent node. That lowers the risk of duplicates after a retry. For writes to a CRM, payments or messages, still use an idempotency key so the target system refuses a repeated action.
+
+---
+
 # Where to Start with AI Automation: Pick the First Process and Count the Payback
 
 URL: https://taraspolishchuk.com/blog/ai-automation-where-to-start.html

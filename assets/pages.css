@@ -111,5 +111,7 @@ table { display: block !important; max-width: 100%; overflow-x: auto; }
 pre .tok-kw, pre .code-keyword { color: #ff8552 !important; }
 pre [class*="comment"], pre .tok-com { color: rgba(243,239,230,.48) !important; }
 :not(pre) > code { overflow-wrap: anywhere; word-break: break-word; }
-.page-wrapper, .page-wrapper article, .article-body, .article-body > div { min-width: 0; max-width: 100%; }
-.page-wrapper { width: 100%; }
+.page-wrapper article, .article-body, .article-body > div { min-width: 0; max-width: 100%; }
+.page-wrapper { min-width: 0; width: 100%; margin-left: auto; margin-right: auto; }
+.article-body table { margin: 18px 0 22px; font-size: .95em; }
+.article-body th, .article-body td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(18,18,20,.14); }
