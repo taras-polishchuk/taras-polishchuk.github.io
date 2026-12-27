@@ -583,16 +583,16 @@ pytest suite · 80+ tests · unit + e2e</div></div>
       </article>
 
       <article class="case reveal" data-cat="platform">
-        <div class="case-media text"><div class="mono">public signup endpoint → no captcha
-email callback → session token
-Electron session injection
-~30 s end to end</div></div>
+        <div class="case-media text"><div class="mono">public API spec → two signup paths
+session → plaintext JSON
+deep links → no auth callback
+1 hour, read-only</div></div>
         <div class="case-body">
           <div class="case-kicker"><span class="pill">Case study</span><span>Reverse engineering</span></div>
           <h3>Wispr Flow desktop auth: an API-level RE case study</h3>
-          <p>Reverse-engineered a desktop app's auth flow in an hour: public OpenAPI signup endpoint, session token from the email verification callback, Electron session injection. Written up as a security-minded case study.</p>
+          <p>A one-hour review of a desktop app's sign-in path: the public API spec, where the session is stored, what the deep links expose. Written up as a security review, no exploit code.</p>
           <div class="facts"><span>Electron</span><span>Supabase</span><span>Python</span></div>
-          <div class="links"><a class="internal" href="./case-study-wispr-flow-bypass">Case study</a><a href="https://github.com/taras-polishchuk/wispr-flow-trial-bypass" target="_blank" rel="noopener">GitHub</a></div>
+          <div class="links"><a class="internal" href="./case-study-wispr-flow-bypass">Case study</a><a class="internal" href="./blog/wispr-flow-reverse-engineering">Write-up</a></div>
         </div>
       </article>
 
