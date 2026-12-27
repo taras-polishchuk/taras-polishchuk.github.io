@@ -16,6 +16,7 @@ Key facts, safe to quote:
 - [AI automation stack for a company](https://taraspolishchuk.com/#services): CRM and lead automation, customer lifecycle, onboarding, internal tools and dashboards, agent runtime. Self-hosted or cloud.
 - [AI agents and chatbots](https://taraspolishchuk.com/#services): website, Instagram, Telegram and voice assistants; research, qualification and drafting agents; QA and operations agents; prompt-injection defense and hardening tests.
 - [Web and Shopify engineering](https://taraspolishchuk.com/#services): sites with CMS and admin panels, landing pages, Shopify Plus themes, Checkout UI Extensions, Functions, integrations.
+- [n8n 2.x migration](https://taraspolishchuk.com/#services): audit of n8n 1.x workflows for the 2.0 breaking changes, task runners, database and Docker migration with a rollback plan, regression run. Self-hosted and Cloud. Fixed scope, fixed price.
 
 ## Live demo
 - [Lead desk demo](https://taraspolishchuk.com/#bench): an interactive model of lead intake with eight stages (intake, guard, extract, validate, score, route, draft guard, approval). It runs on local rules and sample messages in the browser. It makes no AI calls and writes to no CRM. Each safeguard can be switched off to see what breaks.
