@@ -3,12 +3,12 @@
 <head><script>if(location.hostname==="taras-polishchuk.github.io")location.replace("https://taraspolishchuk.com"+location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=https://taraspolishchuk.com/case-study-wispr-flow-bypass"></noscript>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Case Study: Wispr Flow Trial Bypass — Taras Polishchuk</title>
-<meta name="description" content="Reverse engineering of Wispr Flow desktop auth — bypassed hCaptcha via public OpenAPI endpoint, automated trial reset in 30 seconds with zero browser and zero captcha solver.">
-<link rel="canonical" href="https://taraspolishchuk.com/case-study-wispr-flow-bypass.html">
+<title>Case Study: How Wispr Flow Desktop Auth Works · Taras Polishchuk</title>
+<meta name="description" content="Reverse engineering case study of an Electron and Supabase desktop app: the public signup API, the email verification callback, local session storage, and three ways to harden such a flow.">
+<link rel="canonical" href="https://taraspolishchuk.com/case-study-wispr-flow-bypass">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Case Study: Wispr Flow Trial Bypass (Reverse Engineering)">
-<meta property="og:description" content="AI-assisted reverse engineering of a real Electron + Supabase app. Public OpenAPI discovery → email verification → session injection → app restart in 30 seconds.">
+<meta property="og:title" content="Case Study: How Wispr Flow Desktop Auth Works">
+<meta property="og:description" content="Reverse engineering case study of an Electron and Supabase desktop app: the public signup API, the email verification callback, local session storage, and three ways to harden such a flow.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='central' font-family='sans-serif' font-size='20' fill='white'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
 <style>
 :root {
@@ -100,8 +100,8 @@ footer { margin-top: 80px; padding: 32px 0; border-top: 1px solid var(--border);
   <a href="https://github.com/taras-polishchuk/wispr-flow-trial-bypass" target="_blank" rel="noopener">View source ↗</a>
 </nav>
 
-<h1>Wispr Flow Trial Bypass</h1>
-<p class="subtitle">AI-assisted reverse engineering of an Electron + Supabase desktop app. 30 seconds end-to-end, zero browser, zero captcha solver.</p>
+<h1>How Wispr Flow Desktop Auth Works</h1>
+<p class="subtitle">AI-assisted reverse engineering of an Electron + Supabase desktop app.</p>
 
 <div class="meta">
   <div><strong>Stack</strong><span>Python · Electron · Supabase · mail.tm</span></div>
@@ -300,8 +300,8 @@ python3 wispr_reregister.py</pre>
 <h2>Source &amp; references</h2>
 <ul>
   <li><a href="https://github.com/taras-polishchuk/wispr-flow-trial-bypass" target="_blank" rel="noopener">GitHub repo</a> — full source, RE walkthrough, comparison vs 2Captcha</li>
-  <li><a href="./blog/wispr-flow-reverse-engineering.html" target="_blank" rel="noopener">Technical deep dive</a> — full 9-step investigation log</li>
-  <li><a href="/case-study-portfolio-agent.html" target="_blank" rel="noopener">Related case study</a> — Portfolio AI Assistant (n8n + prompt injection defense)</li>
+  <li><a href="./blog/wispr-flow-reverse-engineering" target="_blank" rel="noopener">Technical deep dive</a> — full 9-step investigation log</li>
+  <li><a href="/case-study-portfolio-agent" target="_blank" rel="noopener">Related case study</a> — Portfolio AI Assistant (n8n + prompt injection defense)</li>
 </ul>
 
 <hr>

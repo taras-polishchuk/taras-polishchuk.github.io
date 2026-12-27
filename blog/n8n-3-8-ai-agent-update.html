@@ -8,10 +8,10 @@
 <meta name="author" content="Taras Polishchuk">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" content="#f3efe6">
-<link rel="canonical" href="https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html">
+<link rel="canonical" href="https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update">
 <link rel="icon" href="../favicon.ico">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html">
+<meta property="og:url" content="https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update">
 <meta property="og:title" content="n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely">
 <meta property="og:description" content="n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.">
 <meta property="og:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
@@ -32,12 +32,12 @@
  "@graph": [
   {
    "@type": "BlogPosting",
-   "@id": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html#article",
+   "@id": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update#article",
    "headline": "n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely",
    "description": "n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.",
    "image": "https://taraspolishchuk.com/assets/og-taras-2026-12.jpg",
-   "url": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html",
-   "mainEntityOfPage": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html",
+   "url": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update",
+   "mainEntityOfPage": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update",
    "datePublished": "2026-12-23",
    "dateModified": "2026-12-23",
    "inLanguage": "en",
@@ -68,7 +68,7 @@
   },
   {
    "@type": "FAQPage",
-   "@id": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html#faq",
+   "@id": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update#faq",
    "mainEntity": [
     {
      "@type": "Question",
@@ -123,7 +123,7 @@
      "@type": "ListItem",
      "position": 3,
      "name": "n8n 3.8.0 for AI agents: what changes, how to upgrade",
-     "item": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html"
+     "item": "https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update"
     }
    ]
   }
@@ -289,7 +289,7 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
 
 <h2>The other side: faster building, weaker workflows</h2>
 <p>The Assistant in this release can publish custom MCP servers, use a virtual browser in preview, and search the MCP registry on its own. Building an agent workflow takes less effort with every release. That is good for a pilot and risky for production, because the effort of review does not shrink with it.</p>
-<p>A workflow that an assistant built in ten minutes still needs the same questions answered: what can it write to, what happens on a retry, who approves the risky step, how do we know it failed. I cover the approval part in <a href="./human-in-the-loop-ai-approval.html">Human-in-the-loop AI</a>. The same care applies to anything pulled from a registry. A tool server or a skill is third-party code, and this week showed what happens when nobody reads it: see <a href="./malicious-ai-agent-skills-supply-chain.html">Malicious AI agent skills</a>.</p>
+<p>A workflow that an assistant built in ten minutes still needs the same questions answered: what can it write to, what happens on a retry, who approves the risky step, how do we know it failed. I cover the approval part in <a href="./human-in-the-loop-ai-approval">Human-in-the-loop AI</a>. The same care applies to anything pulled from a registry. A tool server or a skill is third-party code, and this week showed what happens when nobody reads it: see <a href="./malicious-ai-agent-skills-supply-chain">Malicious AI agent skills</a>.</p>
 
 <h2>How to upgrade safely</h2>
 <ol>
@@ -310,7 +310,7 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
   <li><strong>Heavy executions and a slow editor:</strong> the streaming change targets this. Test on your largest execution.</li>
   <li><strong>Simple workflows without agents:</strong> there is no reason to hurry. Wait for the stable tag.</li>
 </ul>
-<p>If you are still choosing between n8n and custom code for a first process, start with <a href="./ai-automation-where-to-start.html">Where to start with AI automation</a>.</p>
+<p>If you are still choosing between n8n and custom code for a first process, start with <a href="./ai-automation-where-to-start">Where to start with AI automation</a>.</p>
 
 <h2>Source</h2>
 <ul>
@@ -325,12 +325,12 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
 <details><summary>Does n8n 3.8.0 stop an agent from running a tool twice?</summary><p>The release notes say retried tool actions are deduplicated in the AI Agent node. That lowers the risk of duplicates after a retry. For writes to a CRM, payments or messages, still use an idempotency key so the target system refuses a repeated action.</p></details>
       </div>
       <nav class="related" aria-label="Related articles"><h2>Read next</h2>
-<a href="./ai-lead-qualification-crm-automation.html">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
-<a href="./human-in-the-loop-ai-approval.html">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
-<a href="./prompt-injection-defense-chatbot.html">Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold</a>
-<a href="./ai-chatbot-for-small-business.html">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
-<a href="./ai-automation-where-to-start.html">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
-<a href="./malicious-ai-agent-skills-supply-chain.html">Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company</a>
+<a href="./ai-lead-qualification-crm-automation">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
+<a href="./human-in-the-loop-ai-approval">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
+<a href="./prompt-injection-defense-chatbot">Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold</a>
+<a href="./ai-chatbot-for-small-business">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
+<a href="./ai-automation-where-to-start">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
+<a href="./malicious-ai-agent-skills-supply-chain">Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company</a>
       </nav>
     </div>
   </article>

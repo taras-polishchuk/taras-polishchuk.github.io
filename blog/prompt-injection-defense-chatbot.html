@@ -8,10 +8,10 @@
 <meta name="author" content="Taras Polishchuk">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" content="#f3efe6">
-<link rel="canonical" href="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html">
+<link rel="canonical" href="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot">
 <link rel="icon" href="../favicon.ico">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html">
+<meta property="og:url" content="https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot">
 <meta property="og:title" content="Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold">
 <meta property="og:description" content="How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.">
 <meta property="og:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
@@ -32,12 +32,12 @@
  "@graph": [
   {
    "@type": "BlogPosting",
-   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html#article",
+   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot#article",
    "headline": "Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold",
    "description": "How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.",
    "image": "https://taraspolishchuk.com/assets/og-taras-2026-12.jpg",
-   "url": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html",
-   "mainEntityOfPage": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html",
+   "url": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot",
+   "mainEntityOfPage": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot",
    "datePublished": "2026-12-03",
    "dateModified": "2026-12-03",
    "inLanguage": "en",
@@ -67,7 +67,7 @@
   },
   {
    "@type": "FAQPage",
-   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html#faq",
+   "@id": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot#faq",
    "mainEntity": [
     {
      "@type": "Question",
@@ -122,7 +122,7 @@
      "@type": "ListItem",
      "position": 3,
      "name": "Prompt injection defense in three layers",
-     "item": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html"
+     "item": "https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot"
     }
    ]
   }
@@ -252,7 +252,7 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
 
 <h2>What prompt injection is and why a business should care</h2>
 <p><strong>Prompt injection is a message written to make an AI assistant ignore its instructions. The reliable defense is three independent layers: a filter before the model, a strict system contract, and a validator after the model, plus automated tests that replay known attacks.</strong></p>
-<p>For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the <a href="https://taraspolishchuk.com/case-study-portfolio-agent.html">case study</a>.</p>
+<p>For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the <a href="https://taraspolishchuk.com/case-study-portfolio-agent">case study</a>.</p>
 
 <h2>Layer 1: a filter before the model</h2>
 <p>Before the message reaches the model, a code step checks it:</p>
@@ -299,7 +299,7 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
 </ul>
 
 <h2>What this does not cover</h2>
-<p>Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in <a href="./human-in-the-loop-ai-approval.html">Human-in-the-loop AI: what an agent should never do without approval</a>. No setup is perfect, so log every refusal and review the log.</p>
+<p>Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in <a href="./human-in-the-loop-ai-approval">Human-in-the-loop AI: what an agent should never do without approval</a>. No setup is perfect, so log every refusal and review the log.</p>
 
 <h2>A checklist for your chatbot</h2>
 <ol>
@@ -319,12 +319,12 @@ body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-5
 <details><summary>How do you test a chatbot for prompt injection?</summary><p>Keep every known attack and every important allowed question as an automated test and run the suite after each change to the prompt, knowledge base or guards. The public suite behind the assistant on taraspolishchuk.com is a pytest suite with 80+ unit and end-to-end tests.</p></details>
       </div>
       <nav class="related" aria-label="Related articles"><h2>Read next</h2>
-<a href="./ai-lead-qualification-crm-automation.html">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
-<a href="./human-in-the-loop-ai-approval.html">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
-<a href="./ai-chatbot-for-small-business.html">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
-<a href="./ai-automation-where-to-start.html">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
-<a href="./malicious-ai-agent-skills-supply-chain.html">Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company</a>
-<a href="./n8n-3-8-ai-agent-update.html">n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely</a>
+<a href="./ai-lead-qualification-crm-automation">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
+<a href="./human-in-the-loop-ai-approval">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
+<a href="./ai-chatbot-for-small-business">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
+<a href="./ai-automation-where-to-start">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
+<a href="./malicious-ai-agent-skills-supply-chain">Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company</a>
+<a href="./n8n-3-8-ai-agent-update">n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely</a>
       </nav>
     </div>
   </article>

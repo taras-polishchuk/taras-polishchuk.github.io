@@ -205,7 +205,7 @@
       '@media (max-width:719px){#tp-consent{left:10px;right:10px;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom))}}' +
       '@media (min-width:720px){#tp-consent{left:50%;transform:translateX(-50%);bottom:12px;max-width:min(860px,calc(100vw - 220px));width:max-content;display:flex;align-items:center;gap:18px;padding:10px 12px 10px 20px;border-radius:999px}#tp-consent p{margin:0}#tp-consent .row{flex:none}#tp-consent button{flex:none;padding:0 18px}}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var privacy = (location.pathname.indexOf('/blog/') === 0 ? '../' : './') + 'privacy.html';
+    var privacy = (location.pathname.indexOf('/blog/') === 0 ? '../' : './') + 'privacy';
     var box = document.createElement('div');
     box.id = 'tp-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Analytics consent');
     box.innerHTML = '<p>May I record anonymous usage of this site (pages, clicks, scrolling) to make it better? What you type is masked. <a href="' + privacy + '">Details</a></p>' +

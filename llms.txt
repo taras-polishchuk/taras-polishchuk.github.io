@@ -23,21 +23,21 @@ Key facts, safe to quote:
 - AI assistant: a chat on every page answers questions about Taras's work. It is a hardened n8n agent with a filter before the model and a validator after it.
 
 ## Articles
-- [Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company](https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html): JFrog found about 10,000 malicious skills for AI coding agents that install a Windows infostealer. What happened, why directory checks failed, and a seven-rule policy for any team that uses AI agents.
-- [n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely](https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html): n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.
-- [Where to Start with AI Automation: Pick the First Process and Count the Payback](https://taraspolishchuk.com/blog/ai-automation-where-to-start.html): A practical way to choose the first process for AI automation in a company, count the hours it returns with simple arithmetic, decide between n8n and custom code, and run a production pilot.
-- [AI Chatbot for a Small Business: What It Takes to Answer Customers at Night](https://taraspolishchuk.com/blog/ai-chatbot-for-small-business.html): What an AI chatbot for a small business needs to work on Instagram, Telegram or a website: a knowledge base, limits, handoff to a person, monitoring, and a realistic scope.
-- [Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold](https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html): How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.
-- [Human-in-the-Loop AI: What an Agent Should Never Do Without Approval](https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html): A practical rule for human-in-the-loop AI in a business: which actions an AI agent can take alone, which need a tap from a person, and how to keep approvals fast.
-- [AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM](https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html): How AI lead qualification works in practice: eight pipeline stages from intake to human approval, the scoring rules, what the CRM receives and where a person still decides.
-- [Designing specialist agent contracts](https://taraspolishchuk.com/blog/specialist-agent-contracts-design.html): why each agent gets a written contract with explicit handoff rules.
-- [Using Claude for code review](https://taraspolishchuk.com/blog/claude-code-review-workflow.html): prompt patterns, what AI catches, where it falls short.
-- [AI-assisted frontend development](https://taraspolishchuk.com/blog/ai-assisted-frontend-development-workflow.html): a daily workflow with Copilot and Claude.
+- [Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company](https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain): JFrog found about 10,000 malicious skills for AI coding agents that install a Windows infostealer. What happened, why directory checks failed, and a seven-rule policy for any team that uses AI agents.
+- [n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely](https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update): n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.
+- [Where to Start with AI Automation: Pick the First Process and Count the Payback](https://taraspolishchuk.com/blog/ai-automation-where-to-start): A practical way to choose the first process for AI automation in a company, count the hours it returns with simple arithmetic, decide between n8n and custom code, and run a production pilot.
+- [AI Chatbot for a Small Business: What It Takes to Answer Customers at Night](https://taraspolishchuk.com/blog/ai-chatbot-for-small-business): What an AI chatbot for a small business needs to work on Instagram, Telegram or a website: a knowledge base, limits, handoff to a person, monitoring, and a realistic scope.
+- [Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold](https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot): How to protect a public AI chatbot from prompt injection: a filter before the model, a strict system contract, a validator after the model, and a regression test suite.
+- [Human-in-the-Loop AI: What an Agent Should Never Do Without Approval](https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval): A practical rule for human-in-the-loop AI in a business: which actions an AI agent can take alone, which need a tap from a person, and how to keep approvals fast.
+- [AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM](https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation): How AI lead qualification works in practice: eight pipeline stages from intake to human approval, the scoring rules, what the CRM receives and where a person still decides.
+- [Designing specialist agent contracts](https://taraspolishchuk.com/blog/specialist-agent-contracts-design): why each agent gets a written contract with explicit handoff rules.
+- [Using Claude for code review](https://taraspolishchuk.com/blog/claude-code-review-workflow): prompt patterns, what AI catches, where it falls short.
+- [AI-assisted frontend development](https://taraspolishchuk.com/blog/ai-assisted-frontend-development-workflow): a daily workflow with Copilot and Claude.
 - [All articles](https://taraspolishchuk.com/blog/): AI automation, agents, n8n, plus Shopify and frontend guides.
 
 ## Case studies
-- [AI Portfolio Assistant hardening](https://taraspolishchuk.com/case-study-portfolio-agent.html): n8n agent with 3-layer prompt-injection defense and a pytest suite of 80+ tests.
-- [Reverse engineering a desktop auth flow](https://taraspolishchuk.com/case-study-wispr-flow-bypass.html): security research write-up.
+- [AI Portfolio Assistant hardening](https://taraspolishchuk.com/case-study-portfolio-agent): n8n agent with 3-layer prompt-injection defense and a pytest suite of 80+ tests.
+- [Reverse engineering a desktop auth flow](https://taraspolishchuk.com/case-study-wispr-flow-bypass): security research write-up.
 
 ## Current role
 - AI Solutions Architect / Automation Engineer, German B2B company (NDA), Aug 2026 to present. Built the AI automation practice from scratch; full stack deployed in about 3 months: CRM and lead automation, customer lifecycle engine, onboarding, agent runtime with persistent memory, internal tools and dashboards, training platforms, chat widget with voice agent. Live systems atlas of 82 systems and 372 URLs. Leads a team of automation specialists, works directly with the CEO.
@@ -46,7 +46,7 @@ Key facts, safe to quote:
 - QA copilot for a Shopify client's QA team: reads Jira, checks Figma, writes test docs in Testomat.io and Confluence, builds release test plans from code diffs, comments in Slack. Handles about 70% of task testing.
 - Chatbots for small businesses: an Instagram shop assistant answering 200 to 300 customers a month; Telegram and voice assistants (VAPI).
 - Hotel group website rebuilt from scratch: 7 hotels, 15 to 20 rooms each, CMS, admin panel, booking.
-- AI Portfolio Assistant: hardened n8n agent live on the site, 3-layer prompt-injection defense, pytest suite (80+ tests, unit + e2e). https://taraspolishchuk.com/case-study-portfolio-agent.html and https://github.com/taras-polishchuk/portfolio-agent-hardening
+- AI Portfolio Assistant: hardened n8n agent live on the site, 3-layer prompt-injection defense, pytest suite (80+ tests, unit + e2e). https://taraspolishchuk.com/case-study-portfolio-agent and https://github.com/taras-polishchuk/portfolio-agent-hardening
 - case-04: multi-agent AI discovery platform, 7 specialist agents, 8 provider adapters, SvelteKit, TypeScript, Zod.
 - Agent operating environment on Hermes Agent (Nous Research): agent profiles on kanban boards, pixel-office dashboard, Telegram approvals. https://github.com/taras-polishchuk/operator-office-plugin and https://github.com/taras-polishchuk/agent-contracts
 - AI video pipeline for YouTube Shorts: sourcing, scripting, fact-checking with a second model family, TTS, rendering. https://github.com/taras-polishchuk/video-factory
@@ -103,5 +103,5 @@ No fine-tuning of foundation models, no Kubernetes or Terraform at scale, no pro
 
 ## Optional
 - [Full text of the articles for language models](https://taraspolishchuk.com/llms-full.txt)
-- [Privacy policy](https://taraspolishchuk.com/privacy.html)
+- [Privacy policy](https://taraspolishchuk.com/privacy)
 - [Sitemap](https://taraspolishchuk.com/sitemap.xml)

@@ -7,7 +7,7 @@
 
 # Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company
 
-URL: https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html
+URL: https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain
 Published: 2026-12-23
 Author: Taras Polishchuk
 
@@ -114,7 +114,7 @@ JFrog's advice for a Windows machine that may be infected: isolate it, change pa
 
 ## What this does not cover
 
-A skill policy protects the tools your team installs. It does not protect an agent from hostile input, such as a web page or a message written to change its behavior. That is prompt injection, and I describe the defense in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html). Actions with real consequences still need a person's approval: see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). If you are choosing a first process to automate, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+A skill policy protects the tools your team installs. It does not protect an agent from hostile input, such as a web page or a message written to change its behavior. That is prompt injection, and I describe the defense in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot). Actions with real consequences still need a person's approval: see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval). If you are choosing a first process to automate, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start).
 
 ## Sources
 
@@ -143,7 +143,7 @@ A: Treat them like third-party code. Keep an approved list, install from the aut
 
 # n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely
 
-URL: https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update.html
+URL: https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update
 Published: 2026-12-23
 Author: Taras Polishchuk
 
@@ -208,7 +208,7 @@ Several changes are about who did what, which matters once agents act on real sy
 
 The Assistant in this release can publish custom MCP servers, use a virtual browser in preview, and search the MCP registry on its own. Building an agent workflow takes less effort with every release. That is good for a pilot and risky for production, because the effort of review does not shrink with it.
 
-A workflow that an assistant built in ten minutes still needs the same questions answered: what can it write to, what happens on a retry, who approves the risky step, how do we know it failed. I cover the approval part in Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). The same care applies to anything pulled from a registry. A tool server or a skill is third-party code, and this week showed what happens when nobody reads it: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain.html).
+A workflow that an assistant built in ten minutes still needs the same questions answered: what can it write to, what happens on a retry, who approves the risky step, how do we know it failed. I cover the approval part in Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval). The same care applies to anything pulled from a registry. A tool server or a skill is third-party code, and this week showed what happens when nobody reads it: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain).
 
 ## How to upgrade safely
 
@@ -238,7 +238,7 @@ A workflow that an assistant built in ten minutes still needs the same questions
 
 - Simple workflows without agents: there is no reason to hurry. Wait for the stable tag.
 
-If you are still choosing between n8n and custom code for a first process, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+If you are still choosing between n8n and custom code for a first process, start with Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start).
 
 ## Source
 
@@ -262,7 +262,7 @@ A: The release notes say retried tool actions are deduplicated in the AI Agent n
 
 # Where to Start with AI Automation: Pick the First Process and Count the Payback
 
-URL: https://taraspolishchuk.com/blog/ai-automation-where-to-start.html
+URL: https://taraspolishchuk.com/blog/ai-automation-where-to-start
 Published: 2026-12-17
 Author: Taras Polishchuk
 
@@ -358,7 +358,7 @@ A demo on test data proves little. A pilot runs on real requests with limits:
 
 - Shadow mode. The system processes real items but changes nothing. Compare its output with what people did.
 
-- Drafts with approval. The system prepares, a person approves. See Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html).
+- Drafts with approval. The system prepares, a person approves. See Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval).
 
 - Narrow autonomy. The classes of work that were approved without edits for weeks run on their own.
 
@@ -382,7 +382,7 @@ Results depend on the process, so I only quote ones from systems in use. A QA co
 
 ## Next step
 
-Write down the four numbers for one process. If the net figure is worth a conversation, a 30-minute call is enough to check it. A written scope and a fixed quote follow, and the work starts with a small pilot. For a concrete example of a first process, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html).
+Write down the four numbers for one process. If the net figure is worth a conversation, a 30-minute call is enough to check it. A written scope and a fixed quote follow, and the work starts with a small pilot. For a concrete example of a first process, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation).
 
 ## Questions and answers
 
@@ -402,7 +402,7 @@ A: A first pilot on one process can go live within weeks. As a reference point, 
 
 # AI Chatbot for a Small Business: What It Takes to Answer Customers at Night
 
-URL: https://taraspolishchuk.com/blog/ai-chatbot-for-small-business.html
+URL: https://taraspolishchuk.com/blog/ai-chatbot-for-small-business
 Published: 2026-12-10
 Author: Taras Polishchuk
 
@@ -446,7 +446,7 @@ A public bot needs rules it cannot be talked out of:
 
 - it stays on the topic of the business.
 
-These limits are enforced by code around the model, not only by the prompt. The method is described in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html).
+These limits are enforced by code around the model, not only by the prompt. The method is described in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot).
 
 ## Step 4: design the handoff
 
@@ -466,7 +466,7 @@ A messenger notification works well here: the question, the bot's answer and a m
 
 The channel is where your customers already write. For many small shops that is Instagram direct messages. For services it is often Telegram or a website widget. Voice works for bookings and for businesses where customers prefer to call.
 
-I usually assemble these bots in n8n: the channel connects on one side, the model and the knowledge base sit in the middle, guards run before and after the model, and notifications go to the owner. For when that is the right choice, see Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+I usually assemble these bots in n8n: the channel connects on one side, the model and the knowledge base sit in the middle, guards run before and after the model, and notifications go to the owner. For when that is the right choice, see Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start).
 
 ## Step 6: watch it after launch
 
@@ -502,7 +502,7 @@ A: By enforcing limits in code around the model. A validator checks every answer
 
 # Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold
 
-URL: https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html
+URL: https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot
 Published: 2026-12-03
 Author: Taras Polishchuk
 
@@ -516,7 +516,7 @@ Key takeaways:
 
 Prompt injection is a message written to make an AI assistant ignore its instructions. The reliable defense is three independent layers: a filter before the model, a strict system contract, and a validator after the model, plus automated tests that replay known attacks.
 
-For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the case study (https://taraspolishchuk.com/case-study-portfolio-agent.html).
+For a public chatbot the risk is practical. A visitor can try to make the bot reveal its instructions, promise a discount, invent a link, or speak as a different product. Each of those ends up in a screenshot. The assistant on my own site is public and gets these attempts, so I built it as a hardened n8n workflow and published the test suite. This article is the design behind it. The full write-up is in the case study (https://taraspolishchuk.com/case-study-portfolio-agent).
 
 ## Layer 1: a filter before the model
 
@@ -582,7 +582,7 @@ Two lessons from running it:
 
 ## What this does not cover
 
-Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html). No setup is perfect, so log every refusal and review the log.
+Three layers protect what the assistant says. They do not replace access control. If an agent can call tools, such as writing to a CRM or sending email, each tool needs its own limits and the risky ones need a person's approval. I describe that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval). No setup is perfect, so log every refusal and review the log.
 
 ## A checklist for your chatbot
 
@@ -616,7 +616,7 @@ A: Keep every known attack and every important allowed question as an automated 
 
 # Human-in-the-Loop AI: What an Agent Should Never Do Without Approval
 
-URL: https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html
+URL: https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval
 Published: 2026-11-26
 Author: Taras Polishchuk
 
@@ -681,7 +681,7 @@ In my own agent environment approvals arrive in Telegram and on a dashboard wher
 
 A person should not be the only safety layer. Before a draft reaches the approver, code checks it. In the chat assistant on my site a filter runs after the model and replaces any reply that contains a link outside an allowed list or a money amount that is not approved. The person then reviews a draft that has already passed the mechanical checks, so their attention goes to tone and sense, not to hunting for a wrong link.
 
-The same idea applies to inputs. A filter in front of the model blocks obvious prompt injection, so most attacks never reach the stage where a human would have to notice them. I describe that design in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot.html).
+The same idea applies to inputs. A filter in front of the model blocks obvious prompt injection, so most attacks never reach the stage where a human would have to notice them. I describe that design in Prompt injection defense for a customer-facing chatbot (https://taraspolishchuk.com/blog/prompt-injection-defense-chatbot).
 
 ## Count the cost of approvals
 
@@ -697,7 +697,7 @@ Write the decision down. A list of what the agent may do alone is a policy docum
 
 ## What this looks like in a real system
 
-The lead desk demo (https://taraspolishchuk.com/#bench) on my site ends with an approval stage for exactly this reason. You can switch the approval off and see the draft go out on its own. For a working description of the whole pipeline, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html).
+The lead desk demo (https://taraspolishchuk.com/#bench) on my site ends with an approval stage for exactly this reason. You can switch the approval off and see the draft go out on its own. For a working description of the whole pipeline, read AI lead qualification: how an AI agent sorts requests and updates your CRM (https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation).
 
 ## Questions and answers
 
@@ -714,7 +714,7 @@ A: No, if the approval is designed well. One message with the draft, the reason 
 
 # AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM
 
-URL: https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation.html
+URL: https://taraspolishchuk.com/blog/ai-lead-qualification-crm-automation
 Published: 2026-11-19
 Author: Taras Polishchuk
 
@@ -797,11 +797,11 @@ In the demo you can switch each of these four off and watch what slips through. 
 
 ## Where a person still decides
 
-The system does the reading, the copying and the first draft. A person decides three things: whether the reply goes out, what the price is, and what to do with a request that does not fit any route. I keep those decisions with people on purpose. More on that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval.html).
+The system does the reading, the copying and the first draft. A person decides three things: whether the reply goes out, what the price is, and what to do with a request that does not fit any route. I keep those decisions with people on purpose. More on that in Human-in-the-loop AI: what an agent should never do without approval (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval).
 
 ## How to start
 
-Start with one channel and one route. Take the channel with the most repetitive requests, run the pipeline in shadow mode for two weeks, and compare its records and routes with what your team did by hand. Fix the rules, then turn on drafts with approval. To estimate the time involved, use the calculator in Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start.html).
+Start with one channel and one route. Take the channel with the most repetitive requests, run the pipeline in shadow mode for two weeks, and compare its records and routes with what your team did by hand. Fix the rules, then turn on drafts with approval. To estimate the time involved, use the calculator in Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start).
 
 ## Questions and answers
 
