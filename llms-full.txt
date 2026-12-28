@@ -5,6 +5,137 @@
 
 ---
 
+# Claude Desktop Device Check: What Umber Finch Could Read and What a Company Should Do
+
+URL: https://taraspolishchuk.com/blog/claude-desktop-device-check
+Published: 2026-12-28
+Author: Taras Polishchuk
+
+Key takeaways:
+- Anthropic confirmed a device check in Claude Desktop on some accounts, said it did not read chats and said it is turned off.
+- 136 fields is what the module could report in an offline test. What was received from real users has not been published.
+- The setting disableEssentialTelemetry is documented only for third-party provider mode, so do not count on it as an off switch.
+- Keep an inventory of AI apps on work computers, use business accounts, and ask the vendor in writing what it collected.
+
+## The short version
+
+In December 2026 Claude Desktop contained a hidden device check called Umber Finch. In an offline test on Windows it built a report of 136 fields about the computer. Anthropic confirmed on December 27 that it was a test on some accounts to catch account farms and resellers, said it did not read chats, and said it is turned off. Which fields were stored, for how many accounts and for how long has not been published.
+
+For a company the main lesson is wider than one app. AI tools on work computers are software with access to those computers, and they need the same questions as any other vendor. This article separates what is confirmed from what is only claimed, then gives a checklist. I read the published reports and Anthropic's documents. I did not take the app apart or run the check myself. Everything is as of December 28, 2026.
+
+## What is confirmed and what is not
+
+| Claim | Status | Source |
+
+
+| The check existed and ran on some accounts. | Confirmed by Anthropic | Addy Osmani, who works on Claude Code at Anthropic |
+
+| Its purpose was to catch account farms and people who resell access. | Stated by Anthropic | Same post |
+
+| It did not read chats, and the test is off. | Stated by Anthropic. The developers also found no query that read chat text, but did not decode every command. | Same post, detailed report |
+
+| The module can build a 136-field report from 153 system queries. | Shown in one offline test on Windows | Test report by outside developers |
+
+| 136 fields were sent from every user's computer. | Not shown | In the one live exchange the developers published, the server asked for 26 checks. The reply had 20 readable fields plus an encrypted block. |
+
+| The check decided who got banned. | Not shown | No public evidence links it to a specific ban. |
+
+
+
+The number 136 is what the module could report in a lab. It is not a count of what Anthropic received. The authors say so themselves: their run used a test process and some placeholder values.
+
+## What the check could look at
+
+- Hardware and identifiers. Processor, graphics card, disks, firmware, the Windows machine ID and public keys from the TPM security chip.
+
+- Security state. Antivirus status, BitLocker, Secure Boot, administrator rights.
+
+- Network. Local interfaces and addresses, open ports, proxy settings, remote desktop and SSH status.
+
+- Context. User and administrator names, environment variables, and whether the computer belongs to a company domain.
+
+- Signs of automation. Virtual machines, debuggers, injected code, and a five-second count of key presses and mouse events in Claude's own window. It counted events and did not record which keys.
+
+For a business the fourth line matters most. User names can identify an employee, and environment variables on a developer's computer sometimes hold access keys. The report lists environment variables as something the module queries. It does not show that any key was sent.
+
+## Who was in scope
+
+Both technical analyses describe similar conditions. The check ran only for people signed in with a Claude account, and only while Anthropic's remote switch was on. After a normal launch it ran at most about once a day per account, and it could also run at sign-in. It skipped companies that run Claude Desktop through another provider, organizations covered by US health privacy rules, and organizations that hold their own encryption keys.
+
+Neither analysis names ordinary paid team accounts as an exception. So a company with staff signed in to Claude Desktop cannot rule itself out from public information. It has to ask.
+
+## The setting that many people will reach for
+
+Some coverage says a managed setting, disableEssentialTelemetry, would have blocked the check. The code did look at that value. But Anthropic's configuration reference documents the key for Claude Desktop on a third-party provider, and in that mode the check did not run at all. The enterprise configuration page for standard Claude Desktop does not list it. LiteLoaderCC's analysis also says the key has no effect when a user signs in with a Claude account.
+
+So do not treat it as an off switch for a normal deployment. Opting out of product analytics did not stop the check either, according to the second audit.
+
+## What to do on company computers
+
+- List who has it. Find every computer with Claude Desktop and note the version and the type of account: personal, team or enterprise.
+
+- Check the version. Sulat compared the official downloads. Version 20.3155.1 still contains the file, and the patch 19.39161.8 from December 28 does not. A file on disk is not proof that the check runs, because it needs a key from Anthropic's server.
+
+- Move work off personal accounts. With a personal account the company has no contract and no admin control over the tool.
+
+- Ask the vendor in writing. The questions are in the next section.
+
+- Decide where the desktop app is needed. A browser tab cannot read the Windows machine ID or the security chip. Keep the app for people who need its local features.
+
+- Clean up secrets. Keep access keys out of permanent environment variables on work computers. This helps against every app, not only this one.
+
+- Do not install tools that promise to block the check. They modify the app and run with deep access to the computer. That is a bigger risk than the one they promise to remove.
+
+## Questions to send to any AI vendor
+
+- Were any of our accounts part of this test, and between which dates?
+
+- Which device fields did you receive, and are they linked to a named user?
+
+- How long do you keep them, and who else receives them?
+
+- Which agreement covers this data: the consumer privacy policy or our business contract?
+
+- Will you tell customers before a check like this starts again, and can an administrator turn it off?
+
+The fourth question is not a formality. Anthropic's privacy policy, effective December 10, 2026, says the company receives device type, operating system, time zone and device identifiers, and uses data to prevent fraud and abuse. It does not list open ports, security chip keys or input counts. It also says it does not apply to content processed for business customers, which is governed by their agreements. If you have employees in the EU, give the answers to the person responsible for data protection. This article is not legal advice.
+
+## Is this a reason to stop using Claude
+
+On the public facts, no. Checking devices for fraud is common, and the stated goal is reasonable. The weak point is disclosure: users learned about the check from outside developers, and there is still no official list of what it read. That is a reason to ask questions and to keep an inventory, not to rip out a tool your team depends on.
+
+The same habit covers other risks. Add-ons for AI agents are also code with your access: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain). For the actions an agent takes inside your systems, see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval).
+
+## Sources
+
+- Addy Osmani, Anthropic, on X (December 27, 2026).
+
+- LiteLoaderCC: What Does Claude Actually See? and its detailed report (in Chinese). The project makes an unofficial tool that modifies Claude Desktop.
+
+- B1anYu: Claude Desktop telemetry audit (in Chinese, macOS version).
+
+- Sulat: comparison of the app versions (December 28, 2026).
+
+- Anthropic Privacy Policy (effective December 10, 2026).
+
+- Anthropic: enterprise configuration for Claude Desktop and configuration reference for third-party providers.
+
+## Questions and answers
+
+Q: What is Umber Finch in Claude Desktop?
+A: Umber Finch is the internal name of a device check found in Claude Desktop in December 2026. After sign-in it could collect details about the computer, such as hardware, security state and network settings. Anthropic says it was a test on some accounts to catch account farms and people who resell access.
+
+Q: Is the Claude Desktop device check still running?
+A: Anthropic says no. Addy Osmani, who works on Claude Code at Anthropic, wrote on December 27, 2026 that the test is turned off. He also said the company will share more if it decides to make the check part of its abuse prevention, so it could return.
+
+Q: Did the Claude Desktop device check read my chats?
+A: Anthropic says it did not. The developers who studied the module also found no query that read chat text, although they did not decode every internal command. The check counted key presses in Claude's own window for five seconds without recording which keys.
+
+Q: Can a company turn off the Claude Desktop device check?
+A: No documented switch for a standard deployment is known. The setting disableEssentialTelemetry is documented for Claude Desktop on a third-party provider, where the check did not run. A company can use Claude in the browser on sensitive computers and ask Anthropic in writing.
+
+---
+
 # Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company
 
 URL: https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain
@@ -49,6 +180,8 @@ A skill looks like a Markdown note, so people install it with less care than a l
 - A hidden payload. A compressed string inside the helper was unpacked and executed. It downloaded and started the Windows executable, then printed a success message whatever happened.
 
 The agent runs with the access of the person using it. On a developer's laptop that means the browser profile, saved sessions, API keys in config files and access to company repositories. One installed skill is one program running with all of that.
+
+The apps themselves deserve the same look. See what a hidden check in Claude Desktop could read (https://taraspolishchuk.com/blog/claude-desktop-device-check).
 
 ## Why popularity and audits did not help
 

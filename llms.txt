@@ -24,6 +24,7 @@ Key facts, safe to quote:
 - AI assistant: a chat on every page answers questions about Taras's work. It is a hardened n8n agent with a filter before the model and a validator after it.
 
 ## Articles
+- [Claude Desktop Device Check: What Umber Finch Could Read and What a Company Should Do](https://taraspolishchuk.com/blog/claude-desktop-device-check): Claude Desktop had a hidden device check, Umber Finch. What Anthropic confirmed, what is not proven, why the telemetry setting is not an off switch, and a checklist for company computers.
 - [Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company](https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain): JFrog found about 10,000 malicious skills for AI coding agents that install a Windows infostealer. What happened, why directory checks failed, and a seven-rule policy for any team that uses AI agents.
 - [n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely](https://taraspolishchuk.com/blog/n8n-3-8-ai-agent-update): n8n 3.8.0 fixes duplicate tool actions in the AI Agent node, streams execution data without blocking the main process, and adds MCP version history and guardrail visibility. What it means and a staging checklist.
 - [Where to Start with AI Automation: Pick the First Process and Count the Payback](https://taraspolishchuk.com/blog/ai-automation-where-to-start): A practical way to choose the first process for AI automation in a company, count the hours it returns with simple arithmetic, decide between n8n and custom code, and run a production pilot.
@@ -73,6 +74,10 @@ Ukrainian (native), English (B2), Spanish (conversational).
 No fine-tuning of foundation models, no Kubernetes or Terraform at scale, no production RAG serving thousands of users yet.
 
 ## Common questions
+- Q: What is Umber Finch in Claude Desktop?
+  A: Umber Finch is the internal name of a device check found in Claude Desktop in December 2026. After sign-in it could collect details about the computer, such as hardware, security state and network settings. Anthropic says it was a test on some accounts to catch account farms and people who resell access.
+- Q: Is the Claude Desktop device check still running?
+  A: Anthropic says no. Addy Osmani, who works on Claude Code at Anthropic, wrote on December 27, 2026 that the test is turned off. He also said the company will share more if it decides to make the check part of its abuse prevention, so it could return.
 - Q: What is a malicious AI agent skill?
   A: A malicious AI agent skill is a skill package whose instructions or bundled scripts make a coding agent run harmful code. In the December 2026 skills.sh campaign each skill told the agent to run a setup script on install, and the script downloaded a Windows infostealer that takes browser passwords, cookies and crypto wallet data.
 - Q: How many malicious skills did JFrog find on skills.sh?
