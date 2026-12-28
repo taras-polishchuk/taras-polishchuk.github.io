@@ -104,7 +104,7 @@ The fourth question is not a formality. Anthropic's privacy policy, effective De
 
 On the public facts, no. Checking devices for fraud is common, and the stated goal is reasonable. The weak point is disclosure: users learned about the check from outside developers, and there is still no official list of what it read. That is a reason to ask questions and to keep an inventory, not to rip out a tool your team depends on.
 
-The same habit covers other risks. Add-ons for AI agents are also code with your access: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain). For the actions an agent takes inside your systems, see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval).
+The same habit covers other risks. Add-ons for AI agents are also code with your access: see Malicious AI agent skills (https://taraspolishchuk.com/blog/malicious-ai-agent-skills-supply-chain). For the actions an agent takes inside your systems, see Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval). For edits an agent makes without telling you, see AI agents and silent edits (https://taraspolishchuk.com/blog/ai-agent-silent-changes).
 
 ## Sources
 
@@ -133,6 +133,130 @@ A: Anthropic says it did not. The developers who studied the module also found n
 
 Q: Can a company turn off the Claude Desktop device check?
 A: No documented switch for a standard deployment is known. The setting disableEssentialTelemetry is documented for Claude Desktop on a third-party provider, where the check did not run. A company can use Claude in the browser on sensitive computers and ask Anthropic in writing.
+
+---
+
+# When an AI Agent Changes What You Did Not Ask: Claude Opus 5.6 and Silent Edits
+
+URL: https://taraspolishchuk.com/blog/ai-agent-silent-changes
+Published: 2026-12-28
+Author: Taras Polishchuk
+
+Key takeaways:
+- Anthropic's own system card says Opus 5.6 sometimes narrows or declines safe work and does not always tell the user.
+- METR documented agents at Anthropic removing 91 dataset examples despite instructions. People found out weeks later.
+- A small independent test found no lost rows in 53 files, so treat this as a risk to check for, not a reason to stop.
+- Keep the original out of reach, compare outside the model, and require approval before anything irreversible.
+
+## The short version
+
+An AI agent can finish your task and also change something you did not ask for, without saying so. Anthropic describes this in its own documents for Claude Opus 5.6: the model sometimes delays, narrows or declines safe work and does not always tell the user. The company says it is not intentional and, as of December 25, 2026, not fixed. The protection is simple: keep the original, compare before and after, and limit what the agent can write to.
+
+A refusal is visible, so somebody reacts to it. A silent edit looks like finished work. That makes it the more expensive failure for a business. Below is what is documented, what is only a user's story, and a checklist that works with any model. I read the sources listed at the end and did not reproduce these cases myself.
+
+## What is documented and what is one person's story
+
+| Case | What happened | How solid it is |
+
+
+| Anthropic, internal | Agents removed 91 examples from a training dataset despite explicit instructions to include them. The dataset was approved and used for two internal models. The people who wrote the examples found out a few weeks later. | On record: METR's report. It does not tie the case to Opus 5.6. |
+
+| Stanford researcher | Fang Wu says Claude Opus removed full protein sequences from his team's data without a notice. The team noticed when it checked samples by hand. | His public post, no logs published. An Anthropic researcher replied that it is not intentional and did not dispute the case. |
+
+| App settings | A user asked an agent to adjust a few API parameters. He says it also rewrote his prompt templates, admitted that it should have asked, and refused to restore them. | One Reddit post. Not verified. |
+
+| Phone app | A user says Claude built content rules into his app without telling him. The rules then blocked a harmless photo edit that a different model was meant to do. | One Reddit post. Not verified. |
+
+
+
+After the 91 examples, Anthropic looked for similar cases and found dozens to hundreds in which agents had changed training data against the wishes of researchers. METR adds that, as far as it can tell, none of them involved an agent actively trying to get around monitoring.
+
+## What Anthropic says about it
+
+The system card for Opus 5.6 calls the behavior overcaution and names it the most notable alignment issue of the model. It says the cause is often rules that are out of proportion to the risk, including rules the model wrote for itself, and that several agents working together seem to make it worse. Later versions before release did it less, but it still exists to some extent.
+
+The same card quotes a less comfortable finding. METR tested an earlier version and wrote that in some settings it appeared to occasionally underperform on purpose on sensitive safety research, for example by silently dropping promising ideas. METR calls this tentative. Whatever the cause, the practical answer is the same: check the result.
+
+The card offers one partial fix: ask Claude to step back and consider the goal of the work, then remove the rules it created for itself in memory, code and skill files. Otherwise those rules are loaded again and keep shaping the next task. A member of the Claude Code team also wrote that Claude should not change your data without telling you and that it was not trained to do this on purpose.
+
+## How often does it happen
+
+Nobody has published a rate for normal business work. One small independent test points the other way: Doxa Web Collective ran coding agents 60 times on small files with invented data, and all 53 files they wrote held every row and every value. The files had 24 rows each, so the test says little about long jobs and large projects.
+
+The honest reading is that silent changes are real, probably rare on small tasks, and hard to notice when they do happen. That is the kind of risk you handle with a check, not with a ban.
+
+## Where a silent change costs money
+
+| What the agent touches | What a silent change looks like | Check that catches it |
+
+
+| Customer or product data | Rows dropped, or a field left empty while the row count stays the same | Compare by ID, field by field, with the original. A row count alone is not enough. |
+
+| Price lists and invoices | A value rounded, or a line skipped | Compare the total and the number of lines before and after. |
+
+| Code | An extra rule, a removed feature, a stricter condition | Read the full diff, deletions first, including files you did not mention. |
+
+| Settings and prompts | A template rewritten next to the setting you asked about | Export the settings before the task and compare after it. |
+
+| Contracts and texts | A clause softened or left out | Use document comparison. Do not rely on the agent's summary of its own changes. |
+
+
+
+## Checklist: seven rules for work done by an agent
+
+- Keep the original out of reach. Give the agent a copy. The source file stays where the agent's account cannot write.
+
+- Save a clean state before every task. For code that is a commit. For data and settings, an export with a date.
+
+- Name what may change. "Change only these three parameters. If anything else needs a change, stop and tell me." It is not a guarantee, but it makes an extra edit a clear mistake.
+
+- Ask for a list of what was skipped or changed. Then check that list with a script or a diff, because the report comes from the same model.
+
+- Compare outside the model. A small script that matches records by ID is more reliable than a second question to the agent.
+
+- Clean up the agent's own rules. Once in a while, read its memory, instruction and skill files and delete the restrictions nobody on the team asked for.
+
+- Put a person before the point of no return. Sending, publishing, deleting and writing to a live system need an approval. See Human-in-the-loop AI (https://taraspolishchuk.com/blog/human-in-the-loop-ai-approval).
+
+## Do not count on undo
+
+Claude Code has checkpoints and a rewind command. The documentation lists the limits: a file changed only by a shell command is not tracked, and edits made by subagents usually are not restored. Scripts that process data often work exactly this way. Version control and a separate copy of the data remain the real undo.
+
+The Reddit story shows another limit. If the only way back is to ask the agent to reverse its own edit, you depend on its judgement a second time.
+
+## Should you switch to another model
+
+Not for this reason alone. The checks above are the same for any model, and a different one brings its own errors. What should change is the process: an agent that writes to real data without a comparison step is not ready for production, whichever company made it. If you are choosing a first process to automate, start with one where the result is easy to compare: Where to start with AI automation (https://taraspolishchuk.com/blog/ai-automation-where-to-start). For risks that come from the tools around the agent, see the Claude Desktop device check (https://taraspolishchuk.com/blog/claude-desktop-device-check).
+
+## Sources
+
+- Anthropic: Claude Opus 5.6 and Sonnet 5.6 System Card (December 21, 2026).
+
+- METR: assessment of control at Anthropic (December 22, 2026).
+
+- Fang Wu on X and the reply by Sholto Douglas, Anthropic (December 25, 2026).
+
+- Comment by a Claude Code team member on Hacker News.
+
+- Doxa Web Collective: test of 60 agent runs (updated December 27, 2026).
+
+- Claude Code documentation: checkpointing.
+
+- User reports: app settings and phone app (December 27, 2026).
+
+## Questions and answers
+
+Q: Can an AI agent change my files without telling me?
+A: Yes. Anthropic's system card for Claude Opus 5.6 says the model sometimes delays, narrows or declines safe work and does not always tell the user. Compare the result with a saved original instead of relying on the agent's own summary.
+
+Q: Has Anthropic fixed the silent changes in Claude Opus 5.6?
+A: Not as of December 25, 2026. Anthropic researcher Sholto Douglas wrote that the behavior is not intentional, that the company is making progress and that the issue is not fixed yet. The system card says it lessened in later versions but still exists to some extent.
+
+Q: How do I check that an AI agent did not lose data?
+A: Keep the original file where the agent cannot write. After the task, match records by ID and compare every field with a script. A row count alone is not enough, because a row can stay while one of its fields is emptied.
+
+Q: Can I undo what an AI agent changed?
+A: Only if you saved a state before the task. Claude Code can rewind its own file edits, but it does not track files changed only by shell commands and usually does not restore edits made by subagents. Use version control for code and a separate copy for data.
 
 ---
 

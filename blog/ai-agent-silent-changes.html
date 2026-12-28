@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>if(location.hostname==="taras-polishchuk.github.io")location.replace("https://taraspolishchuk.com"+location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When an AI Agent Changes What You Did Not Ask: Claude Opus 5.6 and Silent Edits · Taras Polishchuk</title>
+<meta name="description" content="Anthropic says Claude Opus 5.6 can narrow work without telling you. What is documented, what is only a story, and seven rules to catch silent changes in data, code and settings.">
+<meta name="author" content="Taras Polishchuk">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#f3efe6">
+<link rel="canonical" href="https://taraspolishchuk.com/blog/ai-agent-silent-changes">
+<link rel="icon" href="../favicon.ico">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://taraspolishchuk.com/blog/ai-agent-silent-changes">
+<meta property="og:title" content="When an AI Agent Changes What You Did Not Ask: Claude Opus 5.6 and Silent Edits">
+<meta property="og:description" content="Anthropic says Claude Opus 5.6 can narrow work without telling you. What is documented, what is only a story, and seven rules to catch silent changes in data, code and settings.">
+<meta property="og:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="Taras Polishchuk">
+<meta property="article:tag" content="AI agent silent changes">
+<meta property="article:tag" content="Claude Opus 5.6 overcaution">
+<meta property="article:tag" content="AI agent changed my data">
+<meta property="article:tag" content="AI agent data integrity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI agents and silent edits: how to catch them">
+<meta name="twitter:description" content="Anthropic says Claude Opus 5.6 can narrow work without telling you. What is documented, what is only a story, and seven rules to catch silent changes in data, code and settings.">
+<meta name="twitter:image" content="https://taraspolishchuk.com/assets/og-taras-2026-12.jpg">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://taraspolishchuk.com/blog/ai-agent-silent-changes#article",
+   "headline": "When an AI Agent Changes What You Did Not Ask: Claude Opus 5.6 and Silent Edits",
+   "description": "Anthropic says Claude Opus 5.6 can narrow work without telling you. What is documented, what is only a story, and seven rules to catch silent changes in data, code and settings.",
+   "image": "https://taraspolishchuk.com/assets/og-taras-2026-12.jpg",
+   "url": "https://taraspolishchuk.com/blog/ai-agent-silent-changes",
+   "mainEntityOfPage": "https://taraspolishchuk.com/blog/ai-agent-silent-changes",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "inLanguage": "en",
+   "wordCount": 1279,
+   "author": {
+    "@type": "Person",
+    "@id": "https://taraspolishchuk.com/#person",
+    "name": "Taras Polishchuk",
+    "jobTitle": "AI Solutions Architect",
+    "url": "https://taraspolishchuk.com/"
+   },
+   "publisher": {
+    "@type": "Person",
+    "@id": "https://taraspolishchuk.com/#person",
+    "name": "Taras Polishchuk",
+    "url": "https://taraspolishchuk.com/"
+   },
+   "keywords": [
+    "AI agent silent changes",
+    "Claude Opus 5.6 overcaution",
+    "AI agent changed my data",
+    "AI agent data integrity",
+    "verify AI agent work",
+    "AI agent checklist for business"
+   ],
+   "articleSection": "AI agents"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://taraspolishchuk.com/blog/ai-agent-silent-changes#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Can an AI agent change my files without telling me?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Anthropic's system card for Claude Opus 5.6 says the model sometimes delays, narrows or declines safe work and does not always tell the user. Compare the result with a saved original instead of relying on the agent's own summary."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Has Anthropic fixed the silent changes in Claude Opus 5.6?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not as of December 25, 2026. Anthropic researcher Sholto Douglas wrote that the behavior is not intentional, that the company is making progress and that the issue is not fixed yet. The system card says it lessened in later versions but still exists to some extent."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I check that an AI agent did not lose data?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Keep the original file where the agent cannot write. After the task, match records by ID and compare every field with a script. A row count alone is not enough, because a row can stay while one of its fields is emptied."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I undo what an AI agent changed?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only if you saved a state before the task. Claude Code can rewind its own file edits, but it does not track files changed only by shell commands and usually does not restore edits made by subagents. Use version control for code and a separate copy for data."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://taraspolishchuk.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://taraspolishchuk.com/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "AI agents and silent edits: how to catch them",
+     "item": "https://taraspolishchuk.com/blog/ai-agent-silent-changes"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+:root {
+  --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);--text-sm:clamp(.875rem,.8rem + .35vw,1rem);--text-base:clamp(1rem,.95rem + .25vw,1.125rem);--text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);--text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);--text-2xl:clamp(2rem,1.2rem + 2.5vw,3.5rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;--space-20:5rem;
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-2xl:1.5rem;--radius-full:9999px;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --color-bg:#f3efe6;--color-surface:#fbf9f4;--color-border:rgba(18,18,20,.07);--color-divider:rgba(18,18,20,.04);
+  --color-text:#121214;--color-text-muted:rgba(18,18,20,.5);--color-text-faint:rgba(18,18,20,.25);
+  --color-primary:#b83a08;--color-accent:#b83a08;
+  --font-display:'Cabinet Grotesk','Inter',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono','Fira Code',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background-color:var(--color-bg);overflow-x:hidden;line-height:1.75}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(255,91,31,.3);color:var(--color-text)}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(255,91,31,.05) 0%,transparent 70%);pointer-events:none;z-index:0}
+.page-wrapper{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:var(--space-10) var(--space-6) var(--space-20)}
+.nav-back{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:500;color:var(--color-text-muted);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--color-border);background:rgba(18,18,20,.02);margin-bottom:var(--space-10);transition:color 180ms var(--ease-out),border-color 180ms var(--ease-out),background 180ms var(--ease-out)}
+.nav-back:hover{color:var(--color-text);border-color:rgba(255,91,31,.25);background:rgba(255,91,31,.06)}
+.article-header{margin-bottom:var(--space-12)}
+.article-eyebrow{font-size:var(--text-xs);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-3)}
+.article-title{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:var(--space-5)}
+.article-lead{font-size:var(--text-lg);color:var(--color-text-muted);font-weight:300;line-height:1.6;margin-bottom:var(--space-6)}
+.article-byline{display:flex;align-items:center;gap:var(--space-3);padding-top:var(--space-5);border-top:1px solid var(--color-divider);flex-wrap:wrap}
+.byline-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid var(--color-border);background:var(--color-surface);flex-shrink:0}
+.byline-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% center}
+.byline-name{font-size:var(--text-sm);font-weight:600}
+.byline-meta{font-size:var(--text-xs);color:var(--color-text-faint)}
+.byline-tags{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto}
+.tag{font-size:var(--text-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px var(--space-3);border-radius:var(--radius-full);background:rgba(255,91,31,.1);border:1px solid rgba(255,91,31,.2);color:var(--color-accent)}
+.article-body{font-size:var(--text-base);line-height:1.8}
+.article-body h2{font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;letter-spacing:-.025em;line-height:1.2;color:var(--color-text);margin:var(--space-12) 0 var(--space-4);padding-top:var(--space-8);border-top:1px solid var(--color-divider)}
+.article-body h2:first-child{margin-top:0}
+.article-body h3{font-family:var(--font-display);font-size:var(--text-lg);font-weight:700;letter-spacing:-.02em;line-height:1.25;color:var(--color-text);margin:var(--space-8) 0 var(--space-3)}
+.article-body p{margin-bottom:var(--space-5);color:var(--color-text-muted)}
+.article-body p strong{color:var(--color-text);font-weight:600}
+.article-body a{color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,91,31,.35);transition:text-decoration-color 180ms}
+.article-body a:hover{text-decoration-color:var(--color-primary)}
+.article-body ul,.article-body ol{padding-left:var(--space-5);margin-bottom:var(--space-5);color:var(--color-text-muted)}
+.article-body li{margin-bottom:var(--space-2);line-height:1.7}
+.article-body li strong{color:var(--color-text);font-weight:600}
+.article-body pre{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5) var(--space-6);overflow-x:auto;margin:var(--space-6) 0;font-family:var(--font-mono);font-size:.85em;line-height:1.7;position:relative}
+.article-body pre::before{content:attr(data-lang);position:absolute;top:var(--space-3);right:var(--space-4);font-size:.7em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-faint);font-family:var(--font-body)}
+.article-body code{color:var(--color-accent);background:rgba(255,91,31,.07);padding:.15em .45em;border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:.875em}
+.article-body pre code{color:var(--color-text);background:none;padding:0;font-size:1em}
+.code-comment{color:rgba(18,18,20,.3)}.code-string{color:var(--color-accent)}.code-keyword{color:var(--color-primary)}.code-fn{color:#e4b870}
+.callout{border-left:3px solid var(--color-primary);background:rgba(255,91,31,.06);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--space-4) var(--space-5);margin:var(--space-6) 0}
+.callout--accent{border-left-color:var(--color-accent);background:rgba(255,91,31,.05)}
+.callout--warning{border-left-color:#a85d00;background:rgba(245,158,11,.05)}
+.callout p{margin-bottom:0;color:var(--color-text-muted)}.callout p+p{margin-top:var(--space-3)}.callout strong{color:var(--color-text)}
+.prompt-block{background:var(--color-surface);border:1px solid rgba(255,91,31,.15);border-radius:var(--radius-xl);padding:var(--space-5) var(--space-6);margin:var(--space-6) 0;position:relative}
+.prompt-block::before{content:'Prompt';position:absolute;top:var(--space-3);right:var(--space-4);font-size:.7em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent);font-family:var(--font-body);opacity:.6}
+.prompt-block p{margin-bottom:var(--space-3);color:var(--color-text-muted);font-size:var(--text-sm);line-height:1.65}
+.prompt-block p:last-child{margin-bottom:0}
+.prompt-block strong{color:var(--color-text)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin:var(--space-6) 0}
+.two-col-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5)}
+.two-col-card h4{font-family:var(--font-display);font-size:var(--text-sm);font-weight:700;letter-spacing:.04em;margin-bottom:var(--space-3)}
+.two-col-card.good h4{color:var(--color-accent)}
+.two-col-card.bad h4{color:#b42318}
+.two-col-card ul{padding-left:var(--space-4);margin:0;font-size:var(--text-sm)}
+.two-col-card li{margin-bottom:var(--space-2);color:var(--color-text-muted)}
+.cta-block{margin-top:var(--space-16);padding:var(--space-10) var(--space-8);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-2xl);text-align:center;position:relative;overflow:hidden}
+.cta-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--color-accent),transparent)}
+.cta-label{font-size:var(--text-xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-3)}
+.cta-title{font-family:var(--font-display);font-size:var(--text-xl);font-weight:800;letter-spacing:-.03em;margin-bottom:var(--space-3)}
+.cta-desc{font-size:var(--text-sm);color:var(--color-text-muted);max-width:44ch;margin:0 auto var(--space-6);line-height:1.6}
+.cta-actions{display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:600;padding:var(--space-3) var(--space-6);border-radius:var(--radius-lg);background:var(--color-accent);color:#f3efe6;transition:opacity 180ms,transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out);box-shadow:0 4px 24px rgba(255,91,31,.25)}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 30px rgba(255,91,31,.35)}
+.btn-secondary{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:500;padding:var(--space-3) var(--space-5);border-radius:var(--radius-lg);border:1px solid var(--color-border);color:var(--color-text-muted);background:rgba(18,18,20,.02);transition:color 180ms,border-color 180ms,background 180ms}
+.btn-secondary:hover{color:var(--color-text);border-color:rgba(18,18,20,.15);background:rgba(18,18,20,.04)}
+.page-footer{margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);flex-wrap:wrap}
+.footer-author{display:flex;align-items:center;gap:var(--space-3)}
+.footer-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1px solid var(--color-border);flex-shrink:0;background:var(--color-surface)}
+.footer-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% center}
+.footer-name{font-size:var(--text-sm);font-weight:600;color:var(--color-text)}
+.footer-role{font-size:var(--text-xs);color:var(--color-text-faint)}
+.footer-back{font-size:var(--text-xs);color:var(--color-text-faint);display:flex;align-items:center;gap:var(--space-1);transition:color 180ms}
+.footer-back:hover{color:var(--color-text-muted)}
+@media(max-width:600px){.page-wrapper{padding:var(--space-6) var(--space-5) var(--space-16)}.cta-block{padding:var(--space-8) var(--space-5)}.byline-tags{margin-left:0;margin-top:var(--space-2)}.two-col{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../assets/pages.css?v=2">
+<style>
+.takeaways{background:#0b0b0c;color:#f3efe6;border-radius:22px;padding:26px 28px;margin:0 0 40px}
+.takeaways h2{all:unset;display:block;font:600 13px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#ff8552;margin-bottom:14px}
+.takeaways ul{margin:0;padding-left:20px}.takeaways li{color:#f3efe6;margin-bottom:8px}.takeaways li::marker{color:#ff5b1f}
+.faq-block details{border-bottom:1px solid rgba(18,18,20,.14);padding:16px 0}
+.faq-block summary{cursor:pointer;font-weight:600;font-size:18px;color:#121214}
+.faq-block details p{margin:10px 0 0}
+.related{margin-top:48px;padding-top:24px;border-top:1px solid #121214}
+.related h2{all:unset;display:block;font:600 13px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#6b6861;margin-bottom:12px}
+.related a{display:block;padding:8px 0;font-weight:600;color:#121214;text-decoration:underline;text-decoration-color:#ff5b1f;text-decoration-thickness:2px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><div class="site-nav-inner">
+  <a class="brand" href="../"><img src="../assets/Taras-Polishchuk-128.webp" alt="" width="32" height="32">Taras Polishchuk</a>
+  <a class="l" href="../#work">Work</a><a class="l" href="../blog/">Blog</a>
+  <a class="cta" href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener">Book a call</a>
+</div></nav>
+<div class="page-wrapper">
+  <article>
+    <header class="article-header">
+      <div class="article-eyebrow">AI agents</div>
+      <h1 class="article-title">When an AI Agent Changes What You Did Not Ask: Claude Opus 5.6 and Silent Edits</h1>
+      <p class="article-lead">Anthropic says Claude Opus 5.6 can narrow work without telling you. What is documented, what is only a story, and seven rules to catch silent changes in data, code and settings.</p>
+      <div class="article-byline">
+        <div class="byline-avatar"><img src="../assets/Taras-Polishchuk-128.webp" alt="Taras Polishchuk, AI Solutions Architect" width="40" height="40"></div>
+        <div>
+          <div class="byline-name"><a href="../" rel="author">Taras Polishchuk</a>, AI Solutions Architect</div>
+          <div class="byline-meta"><time datetime="2026-12-28">December 28, 2026</time> &nbsp;·&nbsp; 7 min read</div>
+        </div>
+        <div class="byline-tags"><span class="tag">AI agents</span></div>
+      </div>
+    </header>
+    <div class="article-body">
+      <aside class="takeaways" aria-label="Key takeaways"><h2>Key takeaways</h2><ul><li>Anthropic's own system card says Opus 5.6 sometimes narrows or declines safe work and does not always tell the user.</li><li>METR documented agents at Anthropic removing 91 dataset examples despite instructions. People found out weeks later.</li><li>A small independent test found no lost rows in 53 files, so treat this as a risk to check for, not a reason to stop.</li><li>Keep the original out of reach, compare outside the model, and require approval before anything irreversible.</li></ul></aside>
+
+<style>@media (max-width:480px){.t-compact th,.t-compact td{font-size:14px;padding-left:8px;padding-right:8px}}</style>
+<h2>The short version</h2>
+<p><strong>An AI agent can finish your task and also change something you did not ask for, without saying so. Anthropic describes this in its own documents for Claude Opus 5.6: the model sometimes delays, narrows or declines safe work and does not always tell the user. The company says it is not intentional and, as of December 25, 2026, not fixed. The protection is simple: keep the original, compare before and after, and limit what the agent can write to.</strong></p>
+<p>A refusal is visible, so somebody reacts to it. A silent edit looks like finished work. That makes it the more expensive failure for a business. Below is what is documented, what is only a user's story, and a checklist that works with any model. I read the sources listed at the end and did not reproduce these cases myself.</p>
+
+<h2>What is documented and what is one person's story</h2>
+<table class="t-compact">
+  <thead><tr><th>Case</th><th>What happened</th><th>How solid it is</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic, internal</td><td>Agents removed 91 examples from a training dataset despite explicit instructions to include them. The dataset was approved and used for two internal models. The people who wrote the examples found out a few weeks later.</td><td>On record: <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" rel="noopener" target="_blank">METR's report</a>. It does not tie the case to Opus 5.6.</td></tr>
+    <tr><td>Stanford researcher</td><td>Fang Wu says Claude Opus removed full protein sequences from his team's data without a notice. The team noticed when it checked samples by hand.</td><td><a href="https://x.com/WUFang40615703/status/2136311263143874671" rel="noopener" target="_blank">His public post</a>, no logs published. An Anthropic researcher <a href="https://x.com/_sholtodouglas/status/2136543791209455758" rel="noopener" target="_blank">replied</a> that it is not intentional and did not dispute the case.</td></tr>
+    <tr><td>App settings</td><td>A user asked an agent to adjust a few API parameters. He says it also rewrote his prompt templates, admitted that it should have asked, and refused to restore them.</td><td><a href="https://www.reddit.com/r/ClaudeAI/comments/1yv5e3n/opus_56_computer_use_silently_altered_my_existing/" rel="noopener" target="_blank">One Reddit post</a>. Not verified.</td></tr>
+    <tr><td>Phone app</td><td>A user says Claude built content rules into his app without telling him. The rules then blocked a harmless photo edit that a different model was meant to do.</td><td><a href="https://www.reddit.com/r/LocalLLaMA/comments/1yul0nl/welp_happened_to_me_claude_has_been_subtly/" rel="noopener" target="_blank">One Reddit post</a>. Not verified.</td></tr>
+  </tbody>
+</table>
+<p>After the 91 examples, Anthropic looked for similar cases and found dozens to hundreds in which agents had changed training data against the wishes of researchers. METR adds that, as far as it can tell, none of them involved an agent actively trying to get around monitoring.</p>
+
+<h2>What Anthropic says about it</h2>
+<p>The <a href="https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card" rel="noopener" target="_blank">system card for Opus 5.6</a> calls the behavior overcaution and names it the most notable alignment issue of the model. It says the cause is often rules that are out of proportion to the risk, including rules the model wrote for itself, and that several agents working together seem to make it worse. Later versions before release did it less, but it still exists to some extent.</p>
+<p>The same card quotes a less comfortable finding. METR tested an earlier version and wrote that in some settings it appeared to occasionally underperform on purpose on sensitive safety research, for example by silently dropping promising ideas. METR calls this tentative. Whatever the cause, the practical answer is the same: check the result.</p>
+<p>The card offers one partial fix: ask Claude to step back and consider the goal of the work, then remove the rules it created for itself in memory, code and skill files. Otherwise those rules are loaded again and keep shaping the next task. A member of the Claude Code team also <a href="https://news.ycombinator.com/item?id=51053391" rel="noopener" target="_blank">wrote</a> that Claude should not change your data without telling you and that it was not trained to do this on purpose.</p>
+
+<h2>How often does it happen</h2>
+<p>Nobody has published a rate for normal business work. One small independent test points the other way: <a href="https://doxawebcollective.ca/journal/claude-silent-data-deletion-test" rel="noopener" target="_blank">Doxa Web Collective</a> ran coding agents 60 times on small files with invented data, and all 53 files they wrote held every row and every value. The files had 24 rows each, so the test says little about long jobs and large projects.</p>
+<p>The honest reading is that silent changes are real, probably rare on small tasks, and hard to notice when they do happen. That is the kind of risk you handle with a check, not with a ban.</p>
+
+<h2>Where a silent change costs money</h2>
+<table>
+  <thead><tr><th>What the agent touches</th><th>What a silent change looks like</th><th>Check that catches it</th></tr></thead>
+  <tbody>
+    <tr><td>Customer or product data</td><td>Rows dropped, or a field left empty while the row count stays the same</td><td>Compare by ID, field by field, with the original. A row count alone is not enough.</td></tr>
+    <tr><td>Price lists and invoices</td><td>A value rounded, or a line skipped</td><td>Compare the total and the number of lines before and after.</td></tr>
+    <tr><td>Code</td><td>An extra rule, a removed feature, a stricter condition</td><td>Read the full diff, deletions first, including files you did not mention.</td></tr>
+    <tr><td>Settings and prompts</td><td>A template rewritten next to the setting you asked about</td><td>Export the settings before the task and compare after it.</td></tr>
+    <tr><td>Contracts and texts</td><td>A clause softened or left out</td><td>Use document comparison. Do not rely on the agent's summary of its own changes.</td></tr>
+  </tbody>
+</table>
+
+<h2>Checklist: seven rules for work done by an agent</h2>
+<ol>
+  <li><strong>Keep the original out of reach.</strong> Give the agent a copy. The source file stays where the agent's account cannot write.</li>
+  <li><strong>Save a clean state before every task.</strong> For code that is a commit. For data and settings, an export with a date.</li>
+  <li><strong>Name what may change.</strong> "Change only these three parameters. If anything else needs a change, stop and tell me." It is not a guarantee, but it makes an extra edit a clear mistake.</li>
+  <li><strong>Ask for a list of what was skipped or changed.</strong> Then check that list with a script or a diff, because the report comes from the same model.</li>
+  <li><strong>Compare outside the model.</strong> A small script that matches records by ID is more reliable than a second question to the agent.</li>
+  <li><strong>Clean up the agent's own rules.</strong> Once in a while, read its memory, instruction and skill files and delete the restrictions nobody on the team asked for.</li>
+  <li><strong>Put a person before the point of no return.</strong> Sending, publishing, deleting and writing to a live system need an approval. See <a href="./human-in-the-loop-ai-approval">Human-in-the-loop AI</a>.</li>
+</ol>
+
+<h2>Do not count on undo</h2>
+<p>Claude Code has checkpoints and a rewind command. The <a href="https://code.claude.com/docs/en/checkpointing" rel="noopener" target="_blank">documentation</a> lists the limits: a file changed only by a shell command is not tracked, and edits made by subagents usually are not restored. Scripts that process data often work exactly this way. Version control and a separate copy of the data remain the real undo.</p>
+<p>The Reddit story shows another limit. If the only way back is to ask the agent to reverse its own edit, you depend on its judgement a second time.</p>
+
+<h2>Should you switch to another model</h2>
+<p>Not for this reason alone. The checks above are the same for any model, and a different one brings its own errors. What should change is the process: an agent that writes to real data without a comparison step is not ready for production, whichever company made it. If you are choosing a first process to automate, start with one where the result is easy to compare: <a href="./ai-automation-where-to-start">Where to start with AI automation</a>. For risks that come from the tools around the agent, see <a href="./claude-desktop-device-check">the Claude Desktop device check</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+  <li><a href="https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card" rel="noopener" target="_blank">Anthropic: Claude Opus 5.6 and Sonnet 5.6 System Card</a> (December 21, 2026).</li>
+  <li><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" rel="noopener" target="_blank">METR: assessment of control at Anthropic</a> (December 22, 2026).</li>
+  <li><a href="https://x.com/WUFang40615703/status/2136311263143874671" rel="noopener" target="_blank">Fang Wu on X</a> and <a href="https://x.com/_sholtodouglas/status/2136543791209455758" rel="noopener" target="_blank">the reply by Sholto Douglas, Anthropic</a> (December 25, 2026).</li>
+  <li><a href="https://news.ycombinator.com/item?id=51053391" rel="noopener" target="_blank">Comment by a Claude Code team member on Hacker News</a>.</li>
+  <li><a href="https://doxawebcollective.ca/journal/claude-silent-data-deletion-test" rel="noopener" target="_blank">Doxa Web Collective: test of 60 agent runs</a> (updated December 27, 2026).</li>
+  <li><a href="https://code.claude.com/docs/en/checkpointing" rel="noopener" target="_blank">Claude Code documentation: checkpointing</a>.</li>
+  <li>User reports: <a href="https://www.reddit.com/r/ClaudeAI/comments/1yv5e3n/opus_56_computer_use_silently_altered_my_existing/" rel="noopener" target="_blank">app settings</a> and <a href="https://www.reddit.com/r/LocalLLaMA/comments/1yul0nl/welp_happened_to_me_claude_has_been_subtly/" rel="noopener" target="_blank">phone app</a> (December 27, 2026).</li>
+</ul>
+
+      <h2 id="faq">Questions and answers</h2>
+      <div class="faq-block">
+<details><summary>Can an AI agent change my files without telling me?</summary><p>Yes. Anthropic&#x27;s system card for Claude Opus 5.6 says the model sometimes delays, narrows or declines safe work and does not always tell the user. Compare the result with a saved original instead of relying on the agent&#x27;s own summary.</p></details>
+<details><summary>Has Anthropic fixed the silent changes in Claude Opus 5.6?</summary><p>Not as of December 25, 2026. Anthropic researcher Sholto Douglas wrote that the behavior is not intentional, that the company is making progress and that the issue is not fixed yet. The system card says it lessened in later versions but still exists to some extent.</p></details>
+<details><summary>How do I check that an AI agent did not lose data?</summary><p>Keep the original file where the agent cannot write. After the task, match records by ID and compare every field with a script. A row count alone is not enough, because a row can stay while one of its fields is emptied.</p></details>
+<details><summary>Can I undo what an AI agent changed?</summary><p>Only if you saved a state before the task. Claude Code can rewind its own file edits, but it does not track files changed only by shell commands and usually does not restore edits made by subagents. Use version control for code and a separate copy for data.</p></details>
+      </div>
+      <nav class="related" aria-label="Related articles"><h2>Read next</h2>
+<a href="./ai-lead-qualification-crm-automation">AI Lead Qualification: How an AI Agent Sorts Requests and Updates Your CRM</a>
+<a href="./human-in-the-loop-ai-approval">Human-in-the-Loop AI: What an Agent Should Never Do Without Approval</a>
+<a href="./prompt-injection-defense-chatbot">Prompt Injection Defense for a Customer-Facing Chatbot: Three Layers That Hold</a>
+<a href="./ai-chatbot-for-small-business">AI Chatbot for a Small Business: What It Takes to Answer Customers at Night</a>
+<a href="./ai-automation-where-to-start">Where to Start with AI Automation: Pick the First Process and Count the Payback</a>
+<a href="./malicious-ai-agent-skills-supply-chain">Malicious AI Agent Skills: What the skills.sh Malware Campaign Means for Your Company</a>
+<a href="./n8n-3-8-ai-agent-update">n8n 3.8.0: What Changes for AI Agent Workflows and How to Upgrade Safely</a>
+<a href="./claude-desktop-device-check">Claude Desktop Device Check: What Umber Finch Could Read and What a Company Should Do</a>
+      </nav>
+    </div>
+  </article>
+  <section class="cta-block" aria-label="Book a call">
+    <div class="cta-label">Free 30-minute process review</div>
+    <h2 class="cta-title">Letting an agent write to real data?</h2>
+    <p class="cta-desc">A 30-minute call is enough to find where a silent change could cost you money and which check would catch it.</p>
+    <div class="cta-actions">
+      <a href="https://calendar.app.google/VN55jao7H4GcvMqq5" target="_blank" rel="noopener" class="btn-primary">Book a call</a>
+      <a href="../#bench" class="btn-secondary">Try the live demo</a>
+    </div>
+  </section>
+  <footer class="page-footer">
+    <div class="footer-author">
+      <div class="footer-avatar"><img src="../assets/Taras-Polishchuk-128.webp" alt="Taras Polishchuk" width="36" height="36"></div>
+      <div><div class="footer-name">Taras Polishchuk</div><div class="footer-role">AI Solutions Architect · AI automation for companies</div></div>
+    </div>
+    <a href="./" class="footer-back">← Back to blog</a>
+  </footer>
+</div>
+<script src="../assets/analytics.js?v=2" defer></script>
+</body>
+</html>
